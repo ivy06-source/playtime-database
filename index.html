@@ -92,7 +92,7 @@
   .plant svg{display:block;overflow:visible}
   .plant[aria-current="true"]{background:var(--selected)}
   .plant.dim{opacity:.22}
-  .base{position:relative;z-index:1;width:72px;height:64px;clip-path:url(#cushion);overflow:hidden;background:#ddd6c9;margin-top:-4px;flex:none;display:flex;align-items:center;justify-content:center;font-size:.72rem;text-align:center;line-height:1.1;color:var(--muted)}
+  .base{position:relative;z-index:1;width:68px;height:68px;border-radius:50%;border:4px solid var(--line);overflow:hidden;background:#ddd6c9;margin-top:-4px;flex:none;display:flex;align-items:center;justify-content:center;font-size:.72rem;text-align:center;line-height:1.1;color:var(--muted)}
   .base img{width:100%;height:100%;object-fit:cover;display:block}
   .plant-name{margin-top:8px;font-size:.9rem;font-weight:600;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:112px}
   .plant-time{font-size:.8rem;color:var(--muted);text-align:center}
@@ -139,11 +139,6 @@
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <clipPath id="cushion" clipPathUnits="objectBoundingBox">
-    <path d="M.5 .06 C.78 .02 .98 .08 .97 .5 C.98 .92 .78 .98 .5 .94 C.22 .98 .02 .92 .03 .5 C.02 .08 .22 .02 .5 .06 Z"/>
-  </clipPath>
-</svg>
 <a class="skip" href="#garden">Skip to the garden</a>
 
 <div class="layout" id="layout">
@@ -403,7 +398,7 @@ function renderGarden(){
     const dim=feelingFocus&&e._feel!==feelingFocus?' dim':'';
     const cur=openRow===e.row?' aria-current="true"':'';
     return `<li${vis.has(e.row)?'':' hidden'}><a class="plant${dim}" href="#moment-${e.row}" data-row="${e.row}" aria-label="${esc(label)}"${cur}>
-      ${plantSVG(e)}<span class="base">${base}</span>
+      ${plantSVG(e)}<span class="base" style="border-color:${f.fill}">${base}</span>
       <span class="plant-name">${esc(nameOf(e))}</span>
       <span class="plant-time">${esc(subLabel(e))}</span></a></li>`;
   }).join('');
