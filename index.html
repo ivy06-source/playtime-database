@@ -370,8 +370,8 @@
         <ul id="pull-key"></ul>
       </section>
       <section class="key" aria-labelledby="k-stems">
-        <h2 id="k-stems">Stems: people playing</h2>
-        <p class="key-note">Each stem with a flower is one person playing. Groups described without a number show 8 stems. <span class="desk-only">The tallest stem shows how rewarding the entry was.</span><span class="phone-only">The longest stem shows how rewarding the entry was.</span></p>
+        <h2 id="k-stems">Flowers: people playing</h2>
+        <p class="key-note">Each flower is one person playing. Groups described without a number show 8 flowers. <span class="desk-only">The height of the main stem shows how rewarding the entry was.</span><span class="phone-only">The length of the main stem shows how rewarding the entry was.</span></p>
       </section>
     </div>
     </details>
@@ -545,21 +545,22 @@ const isPhone=()=>phoneMQ.matches;
 if(isPhone())document.getElementById('key-drop').open=false;
 const HW=280,HSTEP=26;   // viewBox width for one phone row; 10 x 26 = 260 leaves room for the flower
 // Same encoding as plantSVG, rotated: stems start at the photo and grow right.
-function plantSVGh(e){
-  const n=peopleCount(e.row),HH=Math.max(80,22*n+30);   // more people = taller fan of stems
-  const score=scoreOf(e.row),len=score?score*HSTEP:16,cy=HH/2,f=FEELINGS[e._feel];
-  const rnd=k=>{const x=Math.sin(+e.row*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};
-  const lean=((+e.row*37)%13)-6;
-  const stems=[{tx:len,ty:cy+lean,main:true}];
-  for(let i=1;i<n;i++){
-    const side=i%2?-1:1,spread=Math.ceil(i/2)/Math.ceil((n-1)/2||1);
-    stems.push({tx:len*(.42+.42*rnd(i+50)),ty:cy+side*(8+spread*(cy-20))+(rnd(i)-.5)*6});
-  }
-  const curve=s=>`M0,${cy} Q${(s.tx*.55).toFixed(1)},${(cy+(s.ty-cy)*.15).toFixed(1)} ${s.tx.toFixed(1)},${s.ty.toFixed(1)}`;
-  const order=[...stems.slice(1),stems[0]];
+function plantSVGh(e){                 // phone: same plant turned sideways (stem grows right)
+  const n=peopleCount(e.row),HH=n>1?100:72;
+  const score=scoreOf(e.row),len=score?score*HSTEP:16,cy=HH/2,f=FEELINGS[e._feel],rnd=rndFor(e.row);
+  const lean=((+e.row*37)%11)-5;
+  const P0=[0,cy],P1=[len*.5,cy-lean*.3],P2=[len,cy+lean];
+  const at=t=>[0,1].map(k=>(1-t)*(1-t)*P0[k]+2*(1-t)*t*P1[k]+t*t*P2[k]);
+  const branches=branchPlan(n).map((b,i)=>{
+    const[ax,ay]=at(b.t);
+    return{ax,ay,tx:ax+(9+9*rnd(i+40)),ty:ay+b.side*(18+10*rnd(i))};
+  });
+  const bpath=b=>`M${b.ax.toFixed(1)},${b.ay.toFixed(1)} Q${(b.ax+(b.tx-b.ax)*.15).toFixed(1)},${(b.ay+(b.ty-b.ay)*.65).toFixed(1)} ${b.tx.toFixed(1)},${b.ty.toFixed(1)}`;
   return `<svg class="hsvg" viewBox="0 0 ${HW} ${HH}" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false" overflow="visible">
-    ${order.map(s=>`<path d="${curve(s)}" fill="none" stroke="var(--stem-green)" stroke-width="${s.main?1.6:1.2}" stroke-linecap="round"/>`).join('')}
-    ${order.map(s=>`<g transform="translate(${s.tx.toFixed(1)} ${s.ty.toFixed(1)}) scale(${s.main?1.25:.9})">${head(e._pull,f.fill,f.stroke)}</g>`).join('')}
+    <path d="M${P0} Q${P1.map(v=>v.toFixed(1))} ${P2}" fill="none" stroke="var(--stem-green)" stroke-width="1.8" stroke-linecap="round"/>
+    ${branches.map(b=>`<path d="${bpath(b)}" fill="none" stroke="var(--stem-green)" stroke-width="1.3" stroke-linecap="round"/>`).join('')}
+    ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)}) scale(.75)">${head(e._pull,f.fill,f.stroke)}</g>`).join('')}
+    <g transform="translate(${P2[0]} ${P2[1]}) scale(1.1)">${head(e._pull,f.fill,f.stroke)}</g>
   </svg>`;
 }
 function renderPhoneScale(){
@@ -573,25 +574,35 @@ const $=id=>document.getElementById(id);
 // Feeling and pull choices in the key hide entries that don't match (both can be combined).
 function visibleEntries(){return entries.filter(e=>(!feelingFocus||e._feel===feelingFocus)&&(!pullFocus||e._pull===pullFocus))}
 
-// One stem with a flower per person playing. The tallest stem shows the rating;
-// the others fan out lower so the top height still reads clearly.
-function plantSVG(e){
-  const score=scoreOf(e.row),len=stemLen(score),cx=W/2,f=FEELINGS[e._feel],n=peopleCount(e.row);
-  const rnd=k=>{const x=Math.sin(+e.row*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};
-  const lean=((+e.row*37)%25)-12;
-  const stems=[{tx:cx+lean,ty:H-len,main:true}];
-  for(let i=1;i<n;i++){
-    const side=i%2?-1:1,spread=Math.ceil(i/2)/Math.ceil((n-1)/2||1);
-    const tx=cx+side*(10+spread*(W/2-14))+(rnd(i)-.5)*8;
-    const ty=H-len*(.42+.42*rnd(i+50))-6;
-    stems.push({tx,ty});
+// One main stem rises to the top flower (its height shows how rewarding the entry was).
+// Side branches split off along it in left/right pairs; each branch ends in one flower,
+// so there is still one flower per person playing.
+const rndFor=row=>k=>{const x=Math.sin(+row*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};
+function branchPlan(n){                // where each extra flower's branch attaches (0..1 along the stem) and which side
+  const extra=n-1,nodes=Math.ceil(extra/2),out=[];
+  for(let k=0;k<nodes;k++){
+    const t=nodes===1?.55:.26+.56*k/(nodes-1);
+    out.push({t:t-.03,side:-1});
+    if(out.length<extra)out.push({t:t+.03,side:1});
   }
-  const curve=s=>{const P1=[cx+(s.tx-cx)*.15,H-(H-s.ty)*.55];return`M${cx},${H} Q${P1[0].toFixed(1)},${P1[1].toFixed(1)} ${s.tx.toFixed(1)},${s.ty.toFixed(1)}`};
-  const m=stems[0];
-  const order=[...stems.slice(1),m]; // draw the main flower last so it sits on top
+  return out;
+}
+function plantSVG(e){
+  const score=scoreOf(e.row),len=stemLen(score),cx=W/2,f=FEELINGS[e._feel],n=peopleCount(e.row),rnd=rndFor(e.row);
+  const lean=((+e.row*37)%17)-8;
+  const P0=[cx,H],P1=[cx-lean*.3,H-len*.5],P2=[cx+lean,H-len];
+  const at=t=>[0,1].map(k=>(1-t)*(1-t)*P0[k]+2*(1-t)*t*P1[k]+t*t*P2[k]);
+  const branches=branchPlan(n).map((b,i)=>{
+    const[ax,ay]=at(b.t);
+    const tx=Math.min(W-14,Math.max(14,ax+b.side*(16+12*rnd(i)))),ty=ay-(10+10*rnd(i+40));
+    return{ax,ay,tx,ty};
+  });
+  const bpath=b=>`M${b.ax.toFixed(1)},${b.ay.toFixed(1)} Q${(b.ax+(b.tx-b.ax)*.65).toFixed(1)},${(b.ay-(b.ay-b.ty)*.15).toFixed(1)} ${b.tx.toFixed(1)},${b.ty.toFixed(1)}`;
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
-    ${order.map(s=>`<path d="${curve(s)}" fill="none" stroke="var(--stem-green)" stroke-width="${s.main?1.6:1.2}" stroke-linecap="round"/>`).join('')}
-    ${order.map(s=>`<g transform="translate(${s.tx.toFixed(1)} ${s.ty.toFixed(1)}) scale(${s.main?1.15:.8})">${head(e._pull,f.fill,f.stroke)}</g>`).join('')}
+    <path d="M${P0} Q${P1.map(v=>v.toFixed(1))} ${P2}" fill="none" stroke="var(--stem-green)" stroke-width="1.8" stroke-linecap="round"/>
+    ${branches.map(b=>`<path d="${bpath(b)}" fill="none" stroke="var(--stem-green)" stroke-width="1.3" stroke-linecap="round"/>`).join('')}
+    ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)}) scale(.72)">${head(e._pull,f.fill,f.stroke)}</g>`).join('')}
+    <g transform="translate(${P2[0]} ${P2[1]}) scale(1.05)">${head(e._pull,f.fill,f.stroke)}</g>
   </svg>`;
 }
 
