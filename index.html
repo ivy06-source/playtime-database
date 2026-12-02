@@ -95,7 +95,6 @@
   .axis-x-title{text-align:center;font-size:1.25rem;font-weight:700;margin:10px 0 0}
   .empty{padding:24px 0}
 
-  .page-foot{margin-top:28px;font-size:.9rem;color:var(--muted);max-width:68ch}
   .btn{font:inherit;font-weight:600;font-size:1rem;min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
   .btn.primary{background:var(--ink);color:#fff}
   .btn[aria-disabled="true"]{opacity:.4;cursor:default}
@@ -123,19 +122,6 @@
   .quote{margin:0 0 18px;padding:12px 14px;border-left:3px solid var(--ink);background:var(--panel);font-family:var(--serif)}
   .quote p{margin:0}
   .quote figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
-  .rate{border:2px solid var(--panel-line);background:var(--paper);padding:12px 14px;margin:0 0 18px}
-  .rate legend,.rate .lbl{font-weight:700;padding:0}
-  .rate fieldset{border:0;margin:0;padding:0}
-  .rate .hint{font-size:.85rem;color:var(--muted);margin:2px 0 8px}
-  .scores{display:flex;gap:6px;flex-wrap:wrap}
-  .scores label{position:relative}
-  .scores input{position:absolute;opacity:0;width:1px;height:1px}
-  .scores span{display:flex;flex-direction:column;align-items:center;justify-content:center;width:50px;height:56px;border:2px solid var(--line);border-radius:8px;font-weight:700;cursor:pointer;font-size:.95rem}
-  .scores input:checked + span{border-color:var(--ink);background:var(--ink);color:#fff}
-  .scores input:focus-visible + span{outline:3px solid var(--focus);outline-offset:2px}
-  .rate textarea{width:100%;min-height:88px;font:inherit;font-size:1rem;padding:8px;border:2px solid var(--line);border-radius:6px;margin-top:4px}
-  .rate-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
-  .rate-status{font-size:.9rem;margin:8px 0 0;min-height:1.4em}
   .pager{display:flex;justify-content:space-between;gap:10px}
   details.notes{margin:0 0 18px;border-top:1px solid var(--ink);padding-top:6px}
   details.notes summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
@@ -196,11 +182,6 @@
       </div>
       <p class="axis-x-title" aria-hidden="true">Time of day →</p>
     </section>
-
-    <footer class="page-foot">
-      <p>Ratings you enter are saved only in this browser on this device. Other visitors won't see them.</p>
-      <button class="btn" type="button" id="download">Download my ratings (CSV)</button>
-    </footer>
   </main>
 
   <section id="detail" aria-labelledby="detail-title" hidden></section>
@@ -294,11 +275,51 @@ const H=360, STEP=64, W=92, SPROUT=30;
 const stemLen=score=>score?score*STEP:SPROUT;
 
 // ---------- Ratings (browser only) ----------
-const RKEY='playGardenRatings';
-let ratings={};
-try{ratings=JSON.parse(localStorage.getItem(RKEY)||'{}')||{}}catch(e){ratings={}}
-function saveRatings(){try{localStorage.setItem(RKEY,JSON.stringify(ratings));return true}catch(e){return false}}
-const scoreOf=row=>(ratings[row]&&ratings[row].score)||0;
+// The author's "how rewarding" rating (1–5) and reasoning for each entry, keyed by CSV row.
+const REWARD={
+  2:[4,"The fun came from repeatedly taking turns and experimenting with who would get the last bite, rather than simply finishing the cheesecake."],
+  3:[5,"Exploring the game, discovering puzzles, improvising character voices, and reacting together made the entire experience rewarding."],
+  4:[4,"The repeated back-and-forth motion and casual experimentation with balancing each other were more important than accomplishing anything."],
+  5:[4,"Maintaining balance requires continuous adjustments and practice. The experimentation involved in mastering the trick is rewarding."],
+  6:[5,"Each round created new opportunities to experiment with questions, rankings, and funny interpretations of friends. The shared experience mattered more than winning."],
+  7:[5,"Repeatedly searching for unfamiliar logos and testing each other's knowledge made discovery the main reward."],
+  8:[4,"Experimenting with positioning, hammering techniques, and decoration made the process engaging, although the finished shelves were also an important reward."],
+  9:[5,"Browsing through items, searching for hidden treasures, and repeatedly discovering interesting objects made the experience rewarding regardless of whether anything was purchased."],
+  10:[2,"The main reward was the immediate sensation of the wind and adrenaline. There was relatively little repetition or experimentation."],
+  11:[3,"The attempt to scare someone involved anticipation and experimentation, but the main reward was getting a reaction."],
+  12:[3,"Cooking and preparing food involved some experimentation, but the primary reward was reconnecting with teammates and enjoying dinner."],
+  13:[5,"Turning a repetitive task into a race made the process itself entertaining. The board was still being constructed, but the enjoyment came from the activity."],
+  14:[5,"Practicing tricks, repeatedly throwing and catching, and improving coordination make the process of experimentation central to the activity."],
+  15:[4,"Repeatedly tapping along to the music and improving timing creates enjoyment through practice, even beyond achieving a high score."],
+  16:[5,"Every round introduces new interpretations and creative responses. The humor and experimentation are more rewarding than guessing correctly."],
+  17:[5,"Constantly responding to new prompts, experimenting with movements, and creating unexpected situations make the process the main attraction."],
+  18:[2,"The main reward was the surprise and amazement of witnessing the magic trick work, rather than repeated experimentation by the audience."],
+  19:[5,"Experimenting with different ways to carry and arrange the couch pieces transformed a practical task into a collaborative puzzle."],
+  20:[3,"Repeated attempts to throw the ball created opportunities for improvement, but the primary motivation was scoring and winning rounds."],
+  21:[5,"Tug-of-war involves continuous back-and-forth interaction, changing strategies, and repeating movements. The interaction itself is rewarding."],
+  22:[5,"Mixing ingredients, experimenting with textures, and repeatedly manipulating the finished slime make the process more important than the final product."],
+  23:[5,"An unexpected mistake turned into an experiment. The roommates embraced the unexpected result, explored what they could make, and enjoyed the process."],
+  24:[5,"Learning the rules, practicing memory, and repeatedly testing strategies made the experience rewarding beyond simply winning the game."],
+  25:[4,"Repeated dancing, singing, and experimenting with movement made participation enjoyable regardless of how well anyone danced."],
+  26:[5,"Repeatedly flipping the object to explore its sounds made curiosity and experimentation the entire purpose of the interaction."],
+  27:[4,"Having three attempts encouraged experimentation and improvement, although achieving a high jump and leaderboard position also mattered."],
+  28:[5,"Mixing colors, pouring paint, and experimenting with different combinations were satisfying independently of the finished prototype."],
+  29:[5,"Repeatedly moving plants around and testing different arrangements made the experimentation itself rewarding."],
+  30:[5,"Mixing colors and continuously creating on canvas made painting enjoyable as an ongoing process rather than simply completing a painting."],
+  31:[4,"Repeating dance movements, learning choreography, and adding personal variations made the activity rewarding beyond completing the class."],
+  32:[3,"Repeated gameplay and strategic experimentation were likely rewarding, although the observation provides limited evidence about the players' motivations."],
+  33:[5,"Exploring the virtual environment, interacting with objects, and discovering what was possible made experimentation the main reward."],
+  34:[4,"Navigating different terrain and overcoming smaller challenges made the journey rewarding, although reaching the summit was also a significant goal."],
+  35:[3,"Repeated cheering and social participation were enjoyable, but much of the excitement was tied to the game and its outcomes."],
+  36:[4,"Trying on an unusual object and experimenting with its appearance created spontaneous enjoyment independent of any practical outcome."],
+  37:[5,"Experimenting with unconventional colors and enjoying the relaxing painting process made the activity rewarding beyond the finished figures."],
+  38:[4,"Repeated attempts and improving gameplay created enjoyment, although beating obstacles and achieving a better score also contributed."],
+  39:[4,"Learning the rules, practicing strategies, and repeatedly playing rounds made the activity rewarding, even though competition was part of the motivation."],
+  40:[2,"The main reward was the immediate humor of throwing a pie at a friend, rather than experimenting with different approaches."],
+  41:[3,"Repeated physical effort and friendly competition were engaging, but the primary motivation appeared to be seeing who could go faster."],
+  42:[3,"Experimenting with design solutions and collaborating can be rewarding, but the description focuses more on completing the project than enjoying the process."]
+};
+const scoreOf=row=>(REWARD[row]||[0])[0];
 
 // ---------- Helpers ----------
 function minutesOf(t){
@@ -317,7 +338,9 @@ const PEOPLE={2:'3',3:'4',4:'2',5:'1',6:'11',7:'2',8:'1',9:'About 10',10:'2',11:
   17:'About 6',18:'4',19:'5',20:'A whole project team (number not given)',21:'1, plus a dog',22:'A sorority and potential new members (number not given)',
   23:'2',24:'5',25:'A choir and audience (number not given)',26:'1',27:'Several (number not given)',28:'3',29:'1',30:'2',31:'8',32:'3',
   33:'4',34:'1',35:'A stadium crowd (number not given)',36:'4',37:'2',38:'1',39:'About 6',40:'2',41:'2',42:'8'};
-const nameOf=e=>e.activity||'Untitled moment';
+// Names the author gave to the two entries with no activity title in the CSV.
+const NAMES={9:'Second-Hand Shopping',23:'Triple-Decker Rice Cake'};
+const nameOf=e=>e.activity||NAMES[e.row]||'Untitled moment';
 const orNR=v=>v||'Not recorded';
 
 // ---------- State ----------
@@ -384,7 +407,7 @@ function announce(msg){$('status').textContent=msg}
 function renderDetail(e){
   const panel=$('detail'),vis=visibleEntries(),i=vis.findIndex(v=>v.row===e.row);
   const prev=i>0?vis[i-1]:null,next=i>=0&&i<vis.length-1?vis[i+1]:null;
-  const r=ratings[e.row]||{};
+  const[score,why]=REWARD[e.row]||[0,''];
   let media;
   if(e.video){
     media=`<video controls playsinline preload="metadata" ${e.photo?`poster="${esc(e.photo)}"`:''}><source src="${esc(e.video)}" type="video/mp4">Your browser can't play this video.</video>
@@ -394,7 +417,7 @@ function renderDetail(e){
   }else{
     media=`<div class="no-photo"><span>No photo was submitted for this moment.</span></div>`;
   }
-  const facts=[['When',formatWhen(e)],['Where',orNR(e.location)],['Key tool',orNR(e.key_tool)],['Number of people',PEOPLE[e.row]||'Not recorded'],['Pull',orNR(e.pull)],['Feeling',orNR(e.feeling)],['Safe because',orNR(e.trust)]];
+  const facts=[['When',formatWhen(e)],['Where',orNR(e.location)],['Key tool',orNR(e.key_tool)],['Number of people',PEOPLE[e.row]||'Not recorded'],['Pull',orNR(e.pull)],['Feeling',orNR(e.feeling)],['Safe because',orNR(e.trust)],['Rewarding',score?`${score} of 5`:'Not rated']];
   const notes=[['Domain',e.domain],['Group',e.group],['Mode',e.mode],['Medium',e.medium],['Did the observer take part?',e.self_observed],
     ['What made the tool playful',[e.playful,e.playful_why].filter(Boolean).join(' — ')],['Why this pull',e.pull_why],
     ['Signs of play',[e.signs,e.signs_why].filter(Boolean).join(' — ')],['Why this feeling',e.feeling_why],['Anything else',e.anything_else]].filter(([,v])=>v);
@@ -406,36 +429,11 @@ function renderDetail(e){
       <h2 id="detail-title" tabindex="-1">${esc(nameOf(e))}</h2>
       <p class="detail-desc">${esc(orNR(e.description))}</p>
       <dl class="facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      ${why?`<figure class="quote"><p>“${esc(why)}”</p><figcaption>Why it was rewarding (${score} of 5)</figcaption></figure>`:''}
       ${e.trust_why?`<figure class="quote"><p>“${esc(e.trust_why)}”</p><figcaption>Why it felt safe to play</figcaption></figure>`:''}
-      <form class="rate" id="rate-form">
-        <fieldset>
-          <legend>How rewarding was this moment?</legend>
-          <p class="hint">1 = low, 5 = high</p>
-          <div class="scores">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="score" value="${n}"${r.score===n?' checked':''}><span>${n}</span></label>`).join('')}</div>
-        </fieldset>
-        <label class="lbl" for="rate-text" style="display:block;margin-top:12px">What made it rewarding?</label>
-        <textarea id="rate-text" name="text">${esc(r.text||'')}</textarea>
-        <div class="rate-actions">
-          <button class="btn primary" type="submit">Save rating</button>
-          ${r.score?'<button class="btn" type="button" id="rate-clear">Clear rating</button>':''}
-        </div>
-        <p class="rate-status" id="rate-status" role="status"></p>
-      </form>
       ${notes.length?`<details class="notes"><summary>Full observation notes</summary>${notes.map(([k,v])=>`<h3>${k}</h3><p>${esc(v)}</p>`).join('')}</details>`:''}
       <nav class="pager" aria-label="Moments">${pager(prev,'← Previous','prev')}${pager(next,'Next moment →','next')}</nav>
     </div>`;
-  $('rate-form').addEventListener('submit',ev=>{
-    ev.preventDefault();
-    const fd=new FormData(ev.target),score=+fd.get('score')||0,text=(fd.get('text')||'').trim();
-    if(!score){$('rate-status').textContent='Choose a rating from 1 to 5 first.';return}
-    ratings[e.row]={score,text};
-    const ok=saveRatings();
-    renderGarden();
-    renderDetail(e);
-    $('rate-status').textContent=ok?`Saved: ${score} of 5. The plant has grown.`:'Saved for now, but this browser is blocking storage, so it will be lost when you leave.';
-  });
-  const clr=$('rate-clear');
-  if(clr)clr.addEventListener('click',()=>{delete ratings[e.row];saveRatings();renderGarden();renderDetail(e);$('rate-status').textContent='Rating cleared.'});
 }
 
 function route(){
@@ -481,13 +479,6 @@ document.addEventListener('click',ev=>{
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&openRow)location.hash='#garden'});
 window.addEventListener('hashchange',route);
 
-$('download').addEventListener('click',()=>{
-  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
-  const lines=['row,activity,rewarding_score,rewarding_text',...entries.map(e=>[e.row,q(nameOf(e)),scoreOf(e.row)||'',q((ratings[e.row]||{}).text||'')].join(','))];
-  const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));
-  const a=document.createElement('a');a.href=url;a.download='play-garden-ratings.csv';document.body.append(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-});
 
 // ---------- Load ----------
 fetch('data/play-time-database.csv')
@@ -497,7 +488,7 @@ fetch('data/play-time-database.csv')
     // Order by time of day, 12 AM → 11:59 PM; entries with no time go last.
     entries.sort((a,b)=>(a._min??1e9)-(b._min??1e9)||a.date.localeCompare(b.date)||a.row-b.row);
     entries.forEach(e=>byRow[e.row]=e);
-    $('garden-hint').textContent=`${entries.length} moments, ordered by time of day from 12 AM to 11:59 PM. Taller plants were rated more rewarding; short sprouts aren't rated yet. Scroll sideways to see them all, and tap a plant to open or rate it.`;
+    $('garden-hint').textContent=`${entries.length} moments, ordered by time of day from 12 AM to 11:59 PM. Taller plants were more rewarding (rated 1–5). Scroll sideways to see them all, and tap a plant to open it.`;
     renderKeys();renderGrid();route();
   })
   .catch(err=>{
