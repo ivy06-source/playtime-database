@@ -68,7 +68,7 @@
   .chip[aria-pressed="true"]{background:var(--ink);color:#fff}
 
   /* Keys */
-  .key-drop{margin:22px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .key-drop{margin:28px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .key-drop summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0;font-weight:700;font-size:1.05rem}
   .key-drop summary::-webkit-details-marker{display:none}
   .key-drop-state{font-weight:400;font-size:.95rem;color:var(--muted)}
@@ -89,8 +89,8 @@
   .garden-section{margin-top:12px}
   .garden-hint{font-size:.95rem;color:var(--muted);margin:0 0 6px}
   .garden-scroll{display:flex;overflow-x:auto;overscroll-behavior-x:contain;border-bottom:1px solid var(--line);padding-bottom:8px;-webkit-overflow-scrolling:touch}
-  .axis-y{position:sticky;left:0;z-index:2;flex:none;width:58px;background:var(--paper);height:360px}
-  .axis-y .axis-title{position:absolute;left:0;top:50%;transform:translate(-30%,-50%) rotate(-90deg);font-size:1.1rem;font-weight:700;white-space:nowrap}
+  .axis-y{position:sticky;left:0;z-index:2;flex:none;width:58px;background:var(--paper);height:368px}
+  .axis-y-title{margin:0 0 4px;font-size:1.1rem;font-weight:700}
   .axis-y .tick{position:absolute;right:6px;font-size:.85rem;color:var(--muted);transform:translateY(-50%)}
   .garden-inner{position:relative;flex:none}
   .plants{display:flex;list-style:none;margin:0;padding:0 8px;position:relative}
@@ -110,7 +110,7 @@
   .group-plants{display:flex;list-style:none;margin:0;padding:8px 12px 0;background:var(--g-bg)}
   .group-label{margin:6px 0 0;padding:6px 12px;background:var(--g-bg);font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
   .group-range{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
-  .no-label .group-plants{padding:0}
+  .no-label .group-plants{padding:8px 0 0}
   .plant{display:flex;flex-direction:column;align-items:center;width:124px;padding:0 4px 10px;text-decoration:none;color:var(--ink);border-radius:10px}
   .plant svg,.plant .base{transition:opacity .2s}
   .plant svg{display:block;overflow:visible}
@@ -191,7 +191,7 @@
 
     /* Garden: no sideways scrolling, no inner scroll bar */
     .garden-scroll{display:block;overflow:visible;padding-bottom:0;border-bottom:0}
-    .axis-y,.axis-x-ends,.axis-x-title{display:none}
+    .axis-y,.axis-x-ends,.axis-x-title,.axis-y-title{display:none}
     .garden-inner{width:100%}
     .plants{display:flex;flex-direction:column;gap:0;padding:0}
     .group{display:flex;flex-direction:column}
@@ -242,23 +242,6 @@
       </nav>
     </div>
 
-    <details class="key-drop" id="key-drop" open>
-      <summary><span class="key-drop-label">Key</span><span class="key-drop-state" id="key-state"></span><span class="chev" aria-hidden="true"></span></summary>
-    <div class="keys">
-      <section class="key" aria-labelledby="k-feel">
-        <h2 id="k-feel">Flower color: What play feels like</h2>
-        <ul id="feeling-key"></ul>
-      </section>
-      <section class="key" aria-labelledby="k-pull">
-        <h2 id="k-pull">Flower shape: What pulls people into play</h2>
-        <ul id="pull-key"></ul>
-      </section>
-      <section class="key" aria-labelledby="k-stems">
-        <h2 id="k-stems">Stems: people playing</h2>
-        <p class="key-note">Each stem with a flower is one person playing. Groups described without a number show 8 stems. <span class="desk-only">The tallest stem shows how rewarding the entry was.</span><span class="phone-only">The longest stem shows how rewarding the entry was.</span></p>
-      </section>
-    </div>
-    </details>
 
     <p class="sr-only" id="status" aria-live="polite"></p>
 
@@ -366,8 +349,9 @@
     <section class="garden-section" id="garden" aria-labelledby="garden-title" tabindex="-1">
       <h2 id="garden-title" class="sr-only">Garden of play entries</h2>
       <p class="sr-only" id="garden-hint">Scroll sideways to see every entry. Tap a plant to open it.</p>
+      <p class="axis-y-title" aria-hidden="true">Rewarding ↑</p>
       <div class="garden-scroll" id="garden-scroll" role="region" aria-label="Garden, scrolls sideways" tabindex="0">
-        <div class="axis-y" id="axis-y" aria-hidden="true"><span class="axis-title">Rewarding</span></div>
+        <div class="axis-y" id="axis-y" aria-hidden="true"></div>
         <div class="garden-inner" id="garden-inner">
           <div class="phone-scale phone-only" aria-hidden="true">
             <span class="ps-time" id="ps-time">Time of day ↓</span>
@@ -382,6 +366,24 @@
       </div>
       <p class="axis-x-title" id="axis-title" aria-hidden="true">Time of day →</p>
     </section>
+
+    <details class="key-drop" id="key-drop" open>
+      <summary><span class="key-drop-label">Key</span><span class="key-drop-state" id="key-state"></span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="keys">
+      <section class="key" aria-labelledby="k-feel">
+        <h2 id="k-feel">Flower color: What play feels like</h2>
+        <ul id="feeling-key"></ul>
+      </section>
+      <section class="key" aria-labelledby="k-pull">
+        <h2 id="k-pull">Flower shape: What pulls people into play</h2>
+        <ul id="pull-key"></ul>
+      </section>
+      <section class="key" aria-labelledby="k-stems">
+        <h2 id="k-stems">Stems: people playing</h2>
+        <p class="key-note">Each stem with a flower is one person playing. Groups described without a number show 8 stems. <span class="desk-only">The tallest stem shows how rewarding the entry was.</span><span class="phone-only">The longest stem shows how rewarding the entry was.</span></p>
+      </section>
+    </div>
+    </details>
   </main>
 
   <section id="detail" aria-labelledby="detail-title" hidden></section>
@@ -471,6 +473,7 @@ function head(kind,fill,stroke,outline){
 
 // ---------- Geometry ----------
 const H=360, STEP=32, W=116, SPROUT=30;
+const PLANT_TOP=8;   // padding above each plant inside its band; the 1–10 scale shifts by the same amount
 const stemLen=score=>score?score*STEP:SPROUT;
 
 // ---------- Ratings (browser only) ----------
@@ -657,7 +660,7 @@ function renderGrid(){
   axis.querySelectorAll('.tick').forEach(n=>n.remove());
   for(let lv=1;lv<=10;lv++){
     const y=H-lv*STEP;
-    const t=document.createElement('span');t.className='tick';t.style.top=y+'px';t.textContent=lv;axis.append(t);
+    const t=document.createElement('span');t.className='tick';t.style.top=(y+PLANT_TOP)+'px';t.textContent=lv;axis.append(t);
   }
 }
 
