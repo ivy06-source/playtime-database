@@ -61,11 +61,6 @@
   .definition strong{font-weight:700}
 
   /* Pull filter chips (top right in sketch) */
-  .filters{flex:0 1 auto}
-  .filters h2{font-size:.95rem;font-weight:600;margin:0 0 8px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
-  .chip{font:inherit;font-weight:500;font-size:1rem;min-height:44px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
-  .chip[aria-pressed="true"]{background:var(--ink);color:#fff}
 
   /* Keys */
   .key-drop{margin:28px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -109,8 +104,6 @@
   .group-afternoon{--g-bg:#fdf0e8}
   .group-evening{--g-bg:#ebf3fd}
   .group-none{--g-bg:#f6f6f6}
-  .group-month-a{--g-bg:#edf4e8}
-  .group-month-b{--g-bg:#f4ecf6}
   .group-plants{display:flex;list-style:none;margin:0;padding:8px 12px 0;background:var(--g-bg)}
   .group-label{margin:6px 0 0;padding:6px 12px;background:var(--g-bg);font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
   .group-range{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
@@ -181,7 +174,7 @@
     .tagline{font-size:1.125rem;line-height:3;word-spacing:.15em}
     .word-btn{line-height:1.2;padding:12px 0;margin:-12px 0}   /* 45px tall; 54px lines keep 8px+ between rows of words */
     .definition{font-size:1rem}
-    .filters h2,.key h2{font-size:1rem}
+    .key h2{font-size:1rem}
     .key-btn{font-size:1rem}
     .key-drop summary{font-size:1.25rem;min-height:52px}
     .key-note,.count,.garden-hint,.plant-time,.media-note,.quote figcaption,.base{font-size:1rem}
@@ -237,13 +230,6 @@
           <p class="definition"><strong>Play at Northeastern</strong> is a freely chosen, engaging, and repeatable experience of exploring the world through curiosity, movement, imagination, and discovery. It creates enjoyment and connection without requiring a specific goal or productive outcome. Play can emerge in unexpected moments, transform everyday objects into tools for exploration, and allow people to experiment and experience something simply for the joy of doing it. While all play is rewarding, not all rewarding experiences are play; play is distinguished by the freedom to explore, the opportunity for discovery, and the enjoyment of the experience itself.</p>
         </details>
       </div>
-      <nav class="filters" aria-label="Arrange entries">
-        <h2 id="sort-title">Arrange by</h2>
-        <ul class="chips" id="sort-chips" aria-labelledby="sort-title">
-          <li><button type="button" class="chip" data-sort="time" aria-pressed="true">Time of day</button></li>
-          <li><button type="button" class="chip" data-sort="date" aria-pressed="false">Date</button></li>
-        </ul>
-      </nav>
     </div>
 
 
@@ -581,7 +567,7 @@ function renderPhoneScale(){
 }
 
 // ---------- State ----------
-let entries=[],byRow={},sortMode='time',feelingFocus=null,pullFocus=null,openRow=null;
+let entries=[],byRow={},feelingFocus=null,pullFocus=null,openRow=null;
 const $=id=>document.getElementById(id);
 
 // Feeling and pull choices in the key hide entries that don't match (both can be combined).
@@ -617,18 +603,6 @@ const DAYPARTS=[
   {key:'evening',label:'Evening',range:'6 PM–12 AM',from:1080,to:1440}
 ];
 function groupsOf(list){
-  if(sortMode==='date'){
-    // Group by month, in date order; alternate two month tints.
-    const months=[],byMonth={};
-    for(const e of list){const k=e.date?e.date.slice(0,7):'none';if(!byMonth[k]){byMonth[k]=[];months.push(k)}byMonth[k].push(e)}
-    return months.map((k,i)=>{
-      const items=byMonth[k];
-      if(k==='none')return{key:'none',label:'Date not recorded',range:'',items};
-      const[y,m]=k.split('-').map(Number),name=new Date(y,m-1,1).toLocaleDateString('en-US',{month:'long'});
-      const days=items.map(e=>+e.date.slice(8,10)),mon=name.slice(0,3);
-      return{key:i%2?'month-b':'month-a',label:name,range:`${mon} ${Math.min(...days)}–${Math.max(...days)}`,items};
-    });
-  }
   const out=DAYPARTS.map(d=>({...d,items:list.filter(e=>e._min!=null&&e._min>=d.from&&e._min<d.to)}));
   const none=list.filter(e=>e._min==null);
   if(none.length)out.push({key:'none',label:'Time not recorded',range:'',items:none});
@@ -749,35 +723,17 @@ function route(){
   }
 }
 
-// ---------- Arrange by time of day or by date ----------
-const shortDate=d=>{if(!d)return'';const[y,m,da]=d.split('-').map(Number);return new Date(y,m-1,da).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
-function subLabel(e){
-  if(sortMode==='date')return[shortDate(e.date)||'Date not recorded',e.time].filter(Boolean).join(', ');
-  return e.time||'Time not recorded';
-}
-function sortEntries(){
-  const byTime=(a,b)=>(a._min??1e9)-(b._min??1e9);
-  if(sortMode==='date')entries.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||byTime(a,b)||a.row-b.row);
-  else entries.sort((a,b)=>byTime(a,b)||a.date.localeCompare(b.date)||a.row-b.row); // no time → last
+// ---------- Time-of-day order ----------
+const subLabel=e=>e.time||'Time not recorded';
+function sortEntries(){ // 12 AM -> 11:59 PM; entries with no time go last
+  entries.sort((a,b)=>(a._min??1e9)-(b._min??1e9)||a.date.localeCompare(b.date)||a.row-b.row);
 }
 function renderArrangement(){
-  const dated=entries.filter(e=>e.date).map(e=>e.date).sort();
-  const first=shortDate(dated[0]),last=shortDate(dated[dated.length-1]);
   const ph=isPhone();
   const tail=ph?'Longer stems were more rewarding (rated 1–10). Scroll down to see them all, and tap a row to open it.'
               :'Taller plants were more rewarding (rated 1–10). Scroll sideways to see them all, and tap a plant to open it.';
   $('garden-scroll').setAttribute('aria-label',ph?'Garden, one row per entry':'Garden, scrolls sideways');
-  $('ps-time').textContent=sortMode==='date'?'Date ↓':'Time of day ↓';
-  $('phone-axis-start').textContent=sortMode==='date'?first:'12 AM';
-  $('phone-axis-end').textContent=sortMode==='date'?last:'11:59 PM';
-  if(sortMode==='date'){
-    $('axis-start').textContent=first;$('axis-end').textContent=last;$('axis-title').textContent='Date →';
-    $('garden-hint').textContent=`${entries.length} entries, ordered by date from ${first} to ${last}. ${tail}`;
-  }else{
-    $('axis-start').textContent='12 AM';$('axis-end').textContent='11:59 PM';$('axis-title').textContent='Time of day →';
-    $('garden-hint').textContent=`${entries.length} entries, ordered by time of day from 12 AM to 11:59 PM. ${tail}`;
-  }
-  document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===sortMode));
+  $('garden-hint').textContent=`${entries.length} entries, ordered by time of day from 12 AM to 11:59 PM. ${tail}`;
 }
 
 // ---------- Word pop-ups in the short definition ("discover", "connect") ----------
@@ -792,14 +748,6 @@ const anyPopOpen=()=>!!document.querySelector('dialog.pop[open]');
 
 // ---------- Events ----------
 document.addEventListener('click',ev=>{
-  const sb=ev.target.closest('[data-sort]');
-  if(sb){
-    sortMode=sb.dataset.sort;sortEntries();renderArrangement();renderGarden();
-    if(openRow)renderDetail(byRow[openRow]);
-    announce(sortMode==='date'?'Arranged by date.':'Arranged by time of day.');
-    $('garden-scroll').scrollLeft=0;
-    return;
-  }
   const pb=ev.target.closest('[data-pullkey]');
   if(pb){
     const k=pb.dataset.pullkey;
