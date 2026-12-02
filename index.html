@@ -570,10 +570,11 @@ function renderPhoneScale(){
 }
 
 // ---------- State ----------
-let entries=[],byRow={},pullFilter='all',sortMode='time',feelingFocus=null,pullFocus=null,openRow=null;
+let entries=[],byRow={},sortMode='time',feelingFocus=null,pullFocus=null,openRow=null;
 const $=id=>document.getElementById(id);
 
-function visibleEntries(){return entries.filter(e=>pullFilter==='all'||e._pull===pullFilter)}
+// Feeling and pull choices in the key hide entries that don't match (both can be combined).
+function visibleEntries(){return entries.filter(e=>(!feelingFocus||e._feel===feelingFocus)&&(!pullFocus||e._pull===pullFocus))}
 
 // One stem with a flower per person playing. The tallest stem shows the rating;
 // the others fan out lower so the top height still reads clearly.
@@ -628,7 +629,7 @@ function renderGarden(){
     const score=scoreOf(e.row),f=FEELINGS[e._feel];
     const label=`${nameOf(e)}. ${e.time||'Time not recorded'}. Feeling: ${orNR(e.feeling)}. Pull: ${PULLS[e._pull]}. People: ${PEOPLE[e.row]||'Not recorded'}. ${score?`Rated ${score} of 10`:'Not yet rated'}.`;
     const base=e.photo?`<img src="${esc(e.photo)}" alt="" loading="lazy" decoding="async">`:'No photo';
-    const dim=(feelingFocus&&e._feel!==feelingFocus)||(pullFocus&&e._pull!==pullFocus)?' dim':'';
+    const dim='';
     const cur=openRow===e.row?' aria-current="true"':'';
     if(isPhone())return `<li${vis.has(e.row)?'':' hidden'}><a class="plant prow${dim}" href="#moment-${e.row}" data-row="${e.row}" aria-label="${esc(label)}"${cur}>
       <span class="ptext"><span class="plant-name">${esc(nameOf(e))}</span><span class="plant-time">${esc(subLabel(e))}</span></span>
@@ -671,10 +672,14 @@ function renderKeys(){
   $('pull-key').innerHTML=`<li><button type="button" class="key-btn" data-pullkey="all" aria-pressed="${!pullFocus}">${allGlyph}All pulls <span class="count">(${entries.length})</span></button></li>`+
     order.map(k=>`<li><button type="button" class="key-btn" data-pullkey="${k}" aria-pressed="${pullFocus===k}">${glyph(k)}${esc(PULLS[k])} <span class="count">(${pc[k]})</span></button></li>`).join('');
   const st=[feelingFocus&&FEELINGS[feelingFocus].label,pullFocus&&PULLS[pullFocus]].filter(Boolean);
-  $('key-state').textContent=st.length?`· Highlighting ${st.join(' + ')}`:'';
+  $('key-state').textContent=st.length?`· Showing ${st.join(' + ')} (${visibleEntries().length})`:'';
 }
 
 function announce(msg){$('status').textContent=msg}
+function filterMessage(){
+  const n=visibleEntries().length,parts=[feelingFocus&&FEELINGS[feelingFocus].label,pullFocus&&`pulled by ${PULLS[pullFocus].toLowerCase()}`].filter(Boolean);
+  return parts.length?`Showing ${n} ${n===1?'entry':'entries'}: ${parts.join(', ')}.`:`Showing all ${n} entries.`;
+}
 
 // ---------- Detail ----------
 function renderDetail(e){
@@ -697,7 +702,7 @@ function renderDetail(e){
     ['Signs of play',[e.signs,e.signs_why].filter(Boolean).join(' — ')],['Why this feeling',e.feeling_why],['Anything else',e.anything_else]].filter(([,v])=>v);
   const pager=(it,txt,rel)=>it?`<a class="btn" href="#moment-${it.row}" rel="${rel}">${txt}</a>`:`<span class="btn" aria-disabled="true">${txt}</span>`;
   panel.innerHTML=`
-    <div class="detail-top"><a class="btn" href="#garden">← Back to garden</a><span class="count">${i+1} of ${vis.length}</span></div>
+    <div class="detail-top"><a class="btn" href="#garden">← Back to garden</a><span class="count">${i>=0?`${i+1} of ${vis.length}`:`Not in current filter`}</span></div>
     <div class="media">${media}</div>
     <div class="detail-body">
       <h2 id="detail-title" tabindex="-1">${esc(nameOf(e))}</h2>
@@ -785,18 +790,18 @@ document.addEventListener('click',ev=>{
   if(pb){
     const k=pb.dataset.pullkey;
     pullFocus=(k==='all'||pullFocus===k)?null:k;
-    renderKeys();renderGarden();
+    renderKeys();renderGarden();if(openRow)renderDetail(byRow[openRow]);$('garden-scroll').scrollLeft=0;
     $('pull-key').querySelector(`[data-pullkey="${k}"]`).focus();
-    announce(pullFocus?`Highlighting entries pulled by ${PULLS[pullFocus].toLowerCase()}.`:'Highlighting all pulls.');
+    announce(filterMessage());
     return;
   }
   const kb=ev.target.closest('[data-feeling]');
   if(kb){
     const k=kb.dataset.feeling;
     feelingFocus=(k==='all'||feelingFocus===k)?null:k;
-    renderKeys();renderGarden();
+    renderKeys();renderGarden();if(openRow)renderDetail(byRow[openRow]);$('garden-scroll').scrollLeft=0;
     $(`feeling-key`).querySelector(`[data-feeling="${k}"]`).focus();
-    announce(feelingFocus?`Highlighting ${FEELINGS[feelingFocus].label} entries.`:'Highlighting all feelings.');
+    announce(filterMessage());
   }
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&openRow&&!anyPopOpen())location.hash='#garden'});
