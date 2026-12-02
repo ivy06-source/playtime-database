@@ -430,7 +430,6 @@ function renderDetail(e){
       <p class="detail-desc">${esc(orNR(e.description))}</p>
       <dl class="facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       ${why?`<figure class="quote"><p>“${esc(why)}”</p><figcaption>Why it was rewarding (${score} of 5)</figcaption></figure>`:''}
-      ${e.trust_why?`<figure class="quote"><p>“${esc(e.trust_why)}”</p><figcaption>Why it felt safe to play</figcaption></figure>`:''}
       ${notes.length?`<details class="notes"><summary>Full observation notes</summary>${notes.map(([k,v])=>`<h3>${k}</h3><p>${esc(v)}</p>`).join('')}</details>`:''}
       <nav class="pager" aria-label="Moments">${pager(prev,'← Previous','prev')}${pager(next,'Next moment →','next')}</nav>
     </div>`;
