@@ -20,6 +20,7 @@
     --card:#fff;
     --selected:#ece4d6;
     --stem:#2b2a27;
+    --stem-green:#358a40;   /* stems; passes 3:1 on white and every band */
     --focus:#1a56db;
     --serif:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
   }
@@ -557,7 +558,7 @@ function plantSVGh(e){
   const curve=s=>`M0,${cy} Q${(s.tx*.55).toFixed(1)},${(cy+(s.ty-cy)*.15).toFixed(1)} ${s.tx.toFixed(1)},${s.ty.toFixed(1)}`;
   const order=[...stems.slice(1),stems[0]];
   return `<svg class="hsvg" viewBox="0 0 ${HW} ${HH}" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false" overflow="visible">
-    ${order.map(s=>`<path d="${curve(s)}" fill="none" stroke="var(--stem)" stroke-width="${s.main?1.6:1.2}" stroke-linecap="round"/>`).join('')}
+    ${order.map(s=>`<path d="${curve(s)}" fill="none" stroke="var(--stem-green)" stroke-width="${s.main?1.6:1.2}" stroke-linecap="round"/>`).join('')}
     ${order.map(s=>`<g transform="translate(${s.tx.toFixed(1)} ${s.ty.toFixed(1)}) scale(${s.main?1.25:.9})">${head(e._pull,f.fill,f.stroke)}</g>`).join('')}
   </svg>`;
 }
@@ -589,7 +590,7 @@ function plantSVG(e){
   const m=stems[0];
   const order=[...stems.slice(1),m]; // draw the main flower last so it sits on top
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
-    ${order.map(s=>`<path d="${curve(s)}" fill="none" stroke="var(--stem)" stroke-width="${s.main?1.6:1.2}" stroke-linecap="round"/>`).join('')}
+    ${order.map(s=>`<path d="${curve(s)}" fill="none" stroke="var(--stem-green)" stroke-width="${s.main?1.6:1.2}" stroke-linecap="round"/>`).join('')}
     ${order.map(s=>`<g transform="translate(${s.tx.toFixed(1)} ${s.ty.toFixed(1)}) scale(${s.main?1.15:.8})">${head(e._pull,f.fill,f.stroke)}</g>`).join('')}
   </svg>`;
 }
