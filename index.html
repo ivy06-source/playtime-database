@@ -89,10 +89,13 @@
   .garden-section{margin-top:12px}
   .garden-hint{font-size:.95rem;color:var(--muted);margin:0 0 6px}
   .garden-scroll{display:flex;overflow-x:auto;overscroll-behavior-x:contain;border-bottom:1px solid var(--line);padding-bottom:8px;-webkit-overflow-scrolling:touch}
-  .axis-y{position:sticky;left:0;z-index:2;flex:none;width:58px;background:var(--paper);height:368px}
+  .axis-y{position:relative;flex:none;width:58px;height:368px}
   .axis-y-title{margin:0 0 4px;font-size:1.1rem;font-weight:700}
   .axis-y .tick{position:absolute;right:6px;font-size:.85rem;color:var(--muted);transform:translateY(-50%)}
   .garden-inner{position:relative;flex:none}
+  /* Quiet guide line at each rating level, drawn under the plants */
+  .grid-line{position:absolute;left:0;right:0;height:0;border-top:1px solid rgba(29,29,27,.09);pointer-events:none;z-index:0}
+  .plants .plant{position:relative;z-index:1}
   .plants{display:flex;list-style:none;margin:0;padding:0 8px;position:relative}
   .plants li[hidden]{display:none}
   /* Part-of-day bands (from the sketch): a tinted band behind each group's plants
@@ -191,7 +194,7 @@
 
     /* Garden: no sideways scrolling, no inner scroll bar */
     .garden-scroll{display:block;overflow:visible;padding-bottom:0;border-bottom:0}
-    .axis-y,.axis-x-ends,.axis-x-title,.axis-y-title{display:none}
+    .axis-y,.axis-x-ends,.axis-x-title,.axis-y-title,.grid-line{display:none}
     .garden-inner{width:100%}
     .plants{display:flex;flex-direction:column;gap:0;padding:0}
     .group{display:flex;flex-direction:column}
@@ -656,11 +659,12 @@ function renderGarden(){
 
 function renderGrid(){
   const inner=$('garden-inner'),axis=$('axis-y');
-  inner.querySelectorAll('.grid').forEach(n=>n.remove());
+  inner.querySelectorAll('.grid-line').forEach(n=>n.remove());
   axis.querySelectorAll('.tick').forEach(n=>n.remove());
   for(let lv=1;lv<=10;lv++){
     const y=H-lv*STEP;
     const t=document.createElement('span');t.className='tick';t.style.top=(y+PLANT_TOP)+'px';t.textContent=lv;axis.append(t);
+    const g=document.createElement('div');g.className='grid-line';g.style.top=(y+PLANT_TOP)+'px';inner.prepend(g);
   }
 }
 
