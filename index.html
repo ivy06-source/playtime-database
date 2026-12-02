@@ -48,6 +48,13 @@
   .intro-text{flex:1 1 520px;max-width:760px}
   h1{font-family:var(--serif);font-size:clamp(2.4rem,7.5vw,4rem);font-weight:400;line-height:1;margin:0 0 6px;letter-spacing:.01em}
   .tagline{font-family:var(--serif);font-size:clamp(1.1rem,2.8vw,1.4rem);margin:0 0 14px;font-weight:300}
+  .word-btn{font:inherit;color:inherit;background:none;border:0;cursor:pointer;display:inline-block;padding:8px 2px;margin:-8px 0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;font-weight:500}
+  .pop{border:1px solid var(--panel-line);border-radius:10px;padding:0;width:min(560px,calc(100vw - 32px));background:var(--paper);color:var(--ink)}
+  .pop::backdrop{background:rgba(0,0,0,.45)}
+  .pop-head{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 0 18px}
+  .pop-head h2{font-family:var(--serif);font-weight:500;font-size:1.4rem;margin:0}
+  .pop-close{font:inherit;font-size:1.6rem;line-height:1;width:48px;height:48px;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:8px}
+  .pop svg{display:block;width:100%;height:auto;padding:8px 18px 22px}
   .def-drop summary{cursor:pointer;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
   .def-drop .definition{margin:4px 0 0}
   .definition{margin:0;color:#3a3833;max-width:68ch;font-size:1rem}
@@ -146,7 +153,7 @@
     <div class="intro">
       <div class="intro-text">
         <h1>Play Garden</h1>
-        <p class="tagline">Play is the freedom to discover, enjoy, and connect through rewarding everyday experiences.</p>
+        <p class="tagline">Play is the freedom to <button type="button" class="word-btn" data-pop="discover-pop" aria-haspopup="dialog">discover</button>, <button type="button" class="word-btn" data-pop="enjoy-pop" aria-haspopup="dialog">enjoy</button>, and <button type="button" class="word-btn" data-pop="connect-pop" aria-haspopup="dialog">connect</button> through <button type="button" class="word-btn" data-pop="rewarding-pop" aria-haspopup="dialog">rewarding</button> everyday experiences.</p>
         <details class="def-drop">
           <summary>Full definition</summary>
           <p class="definition"><strong>Play at Northeastern</strong> is a freely chosen, engaging, and repeatable experience of exploring the world through curiosity, movement, imagination, and discovery. It creates enjoyment and connection without requiring a specific goal or productive outcome. Play can emerge in unexpected moments, transform everyday objects into tools for exploration, and allow people to experiment and experience something simply for the joy of doing it. While all play is rewarding, not all rewarding experiences are play; play is distinguished by the freedom to explore, the opportunity for discovery, and the enjoyment of the experience itself.</p>
@@ -183,6 +190,107 @@
     </details>
 
     <p class="sr-only" id="status" aria-live="polite"></p>
+
+    <dialog class="pop" id="discover-pop" aria-labelledby="discover-title">
+      <div class="pop-head">
+        <h2 id="discover-title">Discover</h2>
+        <button type="button" class="pop-close" data-close aria-label="Close">×</button>
+      </div>
+      <svg viewBox="0 0 1100 900" role="img" aria-labelledby="discover-desc">
+        <title id="discover-desc">Diagram: three circles in a row joined by arrows pointing right. From the middle circle, one arrow points up to a four-pointed sparkle and one arrow points down to another circle.</title>
+        <defs>
+          <marker id="arrowhead" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M1 1 L10 6 L1 11" fill="none" stroke="#1d1d1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <g fill="none" stroke="#1d1d1b" stroke-width="7">
+          <circle cx="165" cy="463" r="46"/>
+          <circle cx="550" cy="463" r="46"/>
+          <circle cx="935" cy="463" r="46"/>
+          <circle cx="538" cy="810" r="46"/>
+        </g>
+        <g stroke="#1d1d1b" stroke-width="7" stroke-linecap="round" marker-end="url(#arrowhead)">
+          <line x1="316" y1="463" x2="396" y2="463"/>
+          <line x1="700" y1="463" x2="780" y2="463"/>
+          <line x1="515" y1="335" x2="515" y2="255"/>
+          <line x1="515" y1="597" x2="515" y2="672"/>
+        </g>
+        <path d="M538 72 C543 104 556 114 584 118 C556 122 543 132 538 164 C533 132 520 122 492 118 C520 114 533 104 538 72 Z" fill="#fff" stroke="#1d1d1b" stroke-width="6" stroke-linejoin="round"/>
+      </svg>
+    </dialog>
+
+    <dialog class="pop" id="connect-pop" aria-labelledby="connect-title">
+      <div class="pop-head">
+        <h2 id="connect-title">Connect</h2>
+        <button type="button" class="pop-close" data-close aria-label="Close">×</button>
+      </div>
+      <svg viewBox="0 0 680 640" role="img" aria-labelledby="connect-desc">
+        <title id="connect-desc">Diagram: six circles arranged in a ring, each joined to the next by a line, forming a closed loop.</title>
+        <g fill="none" stroke="#1d1d1b" stroke-width="4">
+          <circle cx="137" cy="63" r="34"/>
+          <circle cx="523" cy="63" r="34"/>
+          <circle cx="82" cy="317" r="34"/>
+          <circle cx="601" cy="317" r="34"/>
+          <circle cx="137" cy="572" r="34"/>
+          <circle cx="523" cy="572" r="34"/>
+          <line x1="175" y1="65" x2="487" y2="65"/>
+          <line x1="175" y1="574" x2="487" y2="574"/>
+        </g>
+        <g stroke="#1d1d1b" stroke-width="9" stroke-linecap="butt">
+          <line x1="138" y1="157" x2="110" y2="228"/>
+          <line x1="492" y1="157" x2="520" y2="228"/>
+          <line x1="112" y1="410" x2="138" y2="482"/>
+          <line x1="520" y1="410" x2="494" y2="482"/>
+        </g>
+      </svg>
+    </dialog>
+
+    <dialog class="pop" id="rewarding-pop" aria-labelledby="rewarding-title">
+      <div class="pop-head">
+        <h2 id="rewarding-title">Rewarding</h2>
+        <button type="button" class="pop-close" data-close aria-label="Close">×</button>
+      </div>
+      <svg viewBox="0 0 1024 650" role="img" aria-labelledby="rewarding-desc">
+        <title id="rewarding-desc">Diagram: two widely spaced circles joined by a line at the top. Slanted lines lead inward and down to a closer pair of joined circles. A vertical line leads down to a single circle with lines extending out to both sides.</title>
+        <g fill="none" stroke="#1d1d1b" stroke-width="5">
+          <circle cx="197" cy="51" r="36"/>
+          <circle cx="843" cy="51" r="36"/>
+          <circle cx="369" cy="318" r="36"/>
+          <circle cx="694" cy="318" r="36"/>
+          <circle cx="529" cy="584" r="36"/>
+          <line x1="240" y1="53" x2="800" y2="53"/>
+          <line x1="412" y1="320" x2="652" y2="320"/>
+          <line x1="327" y1="587" x2="487" y2="587"/>
+          <line x1="572" y1="587" x2="732" y2="587"/>
+        </g>
+        <g stroke="#1d1d1b" stroke-width="10" stroke-linecap="butt">
+          <line x1="342" y1="152" x2="370" y2="226"/>
+          <line x1="716" y1="152" x2="688" y2="226"/>
+          <line x1="527" y1="418" x2="527" y2="505"/>
+        </g>
+      </svg>
+    </dialog>
+
+    <dialog class="pop" id="enjoy-pop" aria-labelledby="enjoy-title">
+      <div class="pop-head">
+        <h2 id="enjoy-title">Enjoy</h2>
+        <button type="button" class="pop-close" data-close aria-label="Close">×</button>
+      </div>
+      <svg viewBox="0 0 1140 940" role="img" aria-labelledby="enjoy-desc">
+        <title id="enjoy-desc">Diagram: two circles side by side at the top. Below, two slanted lines on each side angle inward toward a horizontal line at the bottom, like a smiling face.</title>
+        <g fill="none" stroke="#1d1d1b" stroke-width="6">
+          <circle cx="308" cy="112" r="50"/>
+          <circle cx="748" cy="112" r="50"/>
+        </g>
+        <g stroke="#1d1d1b" stroke-width="12" stroke-linecap="butt">
+          <line x1="106" y1="440" x2="148" y2="545"/>
+          <line x1="186" y1="628" x2="228" y2="731"/>
+          <line x1="953" y1="440" x2="911" y2="545"/>
+          <line x1="873" y1="628" x2="831" y2="731"/>
+          <line x1="328" y1="865" x2="778" y2="865" stroke-width="8"/>
+        </g>
+      </svg>
+    </dialog>
 
     <section class="garden-section" id="garden" aria-labelledby="garden-title" tabindex="-1">
       <h2 id="garden-title" class="sr-only">Garden of play moments</h2>
@@ -507,6 +615,16 @@ function renderArrangement(){
   document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===sortMode));
 }
 
+// ---------- Word pop-ups in the short definition ("discover", "connect") ----------
+let popOpener=null;
+document.querySelectorAll('[data-pop]').forEach(btn=>btn.addEventListener('click',()=>{popOpener=btn;$(btn.dataset.pop).showModal()}));
+document.querySelectorAll('dialog.pop').forEach(d=>{
+  d.querySelector('[data-close]').addEventListener('click',()=>d.close());
+  d.addEventListener('click',ev=>{if(ev.target===d)d.close()}); // tap outside the box to close
+  d.addEventListener('close',()=>{if(popOpener)popOpener.focus()});
+});
+const anyPopOpen=()=>!!document.querySelector('dialog.pop[open]');
+
 // ---------- Events ----------
 document.addEventListener('click',ev=>{
   const sb=ev.target.closest('[data-sort]');
@@ -534,7 +652,7 @@ document.addEventListener('click',ev=>{
     announce(feelingFocus?`Highlighting ${FEELINGS[feelingFocus].label} moments.`:'Highlighting all feelings.');
   }
 });
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&openRow)location.hash='#garden'});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&openRow&&!anyPopOpen())location.hash='#garden'});
 window.addEventListener('hashchange',route);
 
 
