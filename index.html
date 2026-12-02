@@ -271,53 +271,53 @@ function head(kind,fill,stroke,outline){
 }
 
 // ---------- Geometry ----------
-const H=360, STEP=64, W=92, SPROUT=30;
+const H=360, STEP=32, W=92, SPROUT=30;
 const stemLen=score=>score?score*STEP:SPROUT;
 
 // ---------- Ratings (browser only) ----------
-// The author's "how rewarding" rating (1–5) and reasoning for each entry, keyed by CSV row.
+// The author's "how rewarding" rating (1–10) and reasoning for each entry, keyed by CSV row.
 const REWARD={
-  2:[4,"The fun came from repeatedly taking turns and experimenting with who would get the last bite, rather than simply finishing the cheesecake."],
-  3:[5,"Exploring the game, discovering puzzles, improvising character voices, and reacting together made the entire experience rewarding."],
-  4:[4,"The repeated back-and-forth motion and casual experimentation with balancing each other were more important than accomplishing anything."],
-  5:[4,"Maintaining balance requires continuous adjustments and practice. The experimentation involved in mastering the trick is rewarding."],
-  6:[5,"Each round created new opportunities to experiment with questions, rankings, and funny interpretations of friends. The shared experience mattered more than winning."],
-  7:[5,"Repeatedly searching for unfamiliar logos and testing each other's knowledge made discovery the main reward."],
-  8:[4,"Experimenting with positioning, hammering techniques, and decoration made the process engaging, although the finished shelves were also an important reward."],
-  9:[5,"Browsing through items, searching for hidden treasures, and repeatedly discovering interesting objects made the experience rewarding regardless of whether anything was purchased."],
-  10:[2,"The main reward was the immediate sensation of the wind and adrenaline. There was relatively little repetition or experimentation."],
-  11:[3,"The attempt to scare someone involved anticipation and experimentation, but the main reward was getting a reaction."],
-  12:[3,"Cooking and preparing food involved some experimentation, but the primary reward was reconnecting with teammates and enjoying dinner."],
-  13:[5,"Turning a repetitive task into a race made the process itself entertaining. The board was still being constructed, but the enjoyment came from the activity."],
-  14:[5,"Practicing tricks, repeatedly throwing and catching, and improving coordination make the process of experimentation central to the activity."],
-  15:[4,"Repeatedly tapping along to the music and improving timing creates enjoyment through practice, even beyond achieving a high score."],
-  16:[5,"Every round introduces new interpretations and creative responses. The humor and experimentation are more rewarding than guessing correctly."],
-  17:[5,"Constantly responding to new prompts, experimenting with movements, and creating unexpected situations make the process the main attraction."],
-  18:[2,"The main reward was the surprise and amazement of witnessing the magic trick work, rather than repeated experimentation by the audience."],
-  19:[5,"Experimenting with different ways to carry and arrange the couch pieces transformed a practical task into a collaborative puzzle."],
-  20:[3,"Repeated attempts to throw the ball created opportunities for improvement, but the primary motivation was scoring and winning rounds."],
-  21:[5,"Tug-of-war involves continuous back-and-forth interaction, changing strategies, and repeating movements. The interaction itself is rewarding."],
-  22:[5,"Mixing ingredients, experimenting with textures, and repeatedly manipulating the finished slime make the process more important than the final product."],
-  23:[5,"An unexpected mistake turned into an experiment. The roommates embraced the unexpected result, explored what they could make, and enjoyed the process."],
-  24:[5,"Learning the rules, practicing memory, and repeatedly testing strategies made the experience rewarding beyond simply winning the game."],
-  25:[4,"Repeated dancing, singing, and experimenting with movement made participation enjoyable regardless of how well anyone danced."],
-  26:[5,"Repeatedly flipping the object to explore its sounds made curiosity and experimentation the entire purpose of the interaction."],
-  27:[4,"Having three attempts encouraged experimentation and improvement, although achieving a high jump and leaderboard position also mattered."],
-  28:[5,"Mixing colors, pouring paint, and experimenting with different combinations were satisfying independently of the finished prototype."],
-  29:[5,"Repeatedly moving plants around and testing different arrangements made the experimentation itself rewarding."],
-  30:[5,"Mixing colors and continuously creating on canvas made painting enjoyable as an ongoing process rather than simply completing a painting."],
-  31:[4,"Repeating dance movements, learning choreography, and adding personal variations made the activity rewarding beyond completing the class."],
-  32:[3,"Repeated gameplay and strategic experimentation were likely rewarding, although the observation provides limited evidence about the players' motivations."],
-  33:[5,"Exploring the virtual environment, interacting with objects, and discovering what was possible made experimentation the main reward."],
-  34:[4,"Navigating different terrain and overcoming smaller challenges made the journey rewarding, although reaching the summit was also a significant goal."],
-  35:[3,"Repeated cheering and social participation were enjoyable, but much of the excitement was tied to the game and its outcomes."],
-  36:[4,"Trying on an unusual object and experimenting with its appearance created spontaneous enjoyment independent of any practical outcome."],
-  37:[5,"Experimenting with unconventional colors and enjoying the relaxing painting process made the activity rewarding beyond the finished figures."],
-  38:[4,"Repeated attempts and improving gameplay created enjoyment, although beating obstacles and achieving a better score also contributed."],
-  39:[4,"Learning the rules, practicing strategies, and repeatedly playing rounds made the activity rewarding, even though competition was part of the motivation."],
-  40:[2,"The main reward was the immediate humor of throwing a pie at a friend, rather than experimenting with different approaches."],
-  41:[3,"Repeated physical effort and friendly competition were engaging, but the primary motivation appeared to be seeing who could go faster."],
-  42:[3,"Experimenting with design solutions and collaborating can be rewarding, but the description focuses more on completing the project than enjoying the process."]
+  2:[7,"The fun came from repeatedly taking turns and experimenting with who would get the last bite, rather than simply finishing the cheesecake."],
+  3:[9,"Exploring the game, discovering puzzles, improvising character voices, and reacting together made the entire experience rewarding."],
+  4:[5,"The repeated back-and-forth motion and casual experimentation with balancing each other were more important than accomplishing anything."],
+  5:[7,"Maintaining balance requires continuous adjustments and practice. The experimentation involved in mastering the trick is rewarding."],
+  6:[9,"Each round created new opportunities to experiment with questions, rankings, and funny interpretations of friends. The shared experience mattered more than winning."],
+  7:[9,"Repeatedly searching for unfamiliar logos and testing each other's knowledge made discovery the main reward."],
+  8:[7,"Experimenting with positioning, hammering techniques, and decoration made the process engaging, although the finished shelves were also an important reward."],
+  9:[8,"Browsing through items, searching for hidden treasures, and repeatedly discovering interesting objects made the experience rewarding regardless of whether anything was purchased."],
+  10:[4,"The main reward was the immediate sensation of the wind and adrenaline. There was relatively little repetition or experimentation."],
+  11:[4,"The attempt to scare someone involved anticipation and experimentation, but the main reward was getting a reaction."],
+  12:[5,"Cooking and preparing food involved some experimentation, but the primary reward was reconnecting with teammates and enjoying dinner."],
+  13:[8,"Turning a repetitive task into a race made the process itself entertaining. The board was still being constructed, but the enjoyment came from the activity."],
+  14:[9,"Practicing tricks, repeatedly throwing and catching, and improving coordination make the process of experimentation central to the activity."],
+  15:[7,"Repeatedly tapping along to the music and improving timing creates enjoyment through practice, even beyond achieving a high score."],
+  16:[9,"Every round introduces new interpretations and creative responses. The humor and experimentation are more rewarding than guessing correctly."],
+  17:[9,"Constantly responding to new prompts, experimenting with movements, and creating unexpected situations make the process the main attraction."],
+  18:[4,"The main reward was the surprise and amazement of witnessing the magic trick work, rather than repeated experimentation by the audience."],
+  19:[8,"Experimenting with different ways to carry and arrange the couch pieces transformed a practical task into a collaborative puzzle."],
+  20:[6,"Repeated attempts to throw the ball created opportunities for improvement, but the primary motivation was scoring and winning rounds."],
+  21:[9,"Tug-of-war involves continuous back-and-forth interaction, changing strategies, and repeating movements. The interaction itself is rewarding."],
+  22:[9,"Mixing ingredients, experimenting with textures, and repeatedly manipulating the finished slime make the process more important than the final product."],
+  23:[8,"An unexpected mistake turned into an experiment. The roommates embraced the unexpected result, explored what they could make, and enjoyed the process."],
+  24:[10,"Learning the rules, practicing memory, and repeatedly testing strategies made the experience rewarding beyond simply winning the game."],
+  25:[7,"Repeated dancing, singing, and experimenting with movement made participation enjoyable regardless of how well anyone danced."],
+  26:[8,"Repeatedly flipping the object to explore its sounds made curiosity and experimentation the entire purpose of the interaction."],
+  27:[7,"Having three attempts encouraged experimentation and improvement, although achieving a high jump and leaderboard position also mattered."],
+  28:[9,"Mixing colors, pouring paint, and experimenting with different combinations were satisfying independently of the finished prototype."],
+  29:[8,"Repeatedly moving plants around and testing different arrangements made the experimentation itself rewarding."],
+  30:[9,"Mixing colors and continuously creating on canvas made painting enjoyable as an ongoing process rather than simply completing a painting."],
+  31:[10,"Repeating dance movements, learning choreography, and adding personal variations made the activity rewarding beyond completing the class."],
+  32:[5,"Repeated gameplay and strategic experimentation were likely rewarding, although the observation provides limited evidence about the players' motivations."],
+  33:[8,"Exploring the virtual environment, interacting with objects, and discovering what was possible made experimentation the main reward."],
+  34:[7,"Navigating different terrain and overcoming smaller challenges made the journey rewarding, although reaching the summit was also a significant goal."],
+  35:[6,"Repeated cheering and social participation were enjoyable, but much of the excitement was tied to the game and its outcomes."],
+  36:[7,"Trying on an unusual object and experimenting with its appearance created spontaneous enjoyment independent of any practical outcome."],
+  37:[8,"Experimenting with unconventional colors and enjoying the relaxing painting process made the activity rewarding beyond the finished figures."],
+  38:[7,"Repeated attempts and improving gameplay created enjoyment, although beating obstacles and achieving a better score also contributed."],
+  39:[6,"Learning the rules, practicing strategies, and repeatedly playing rounds made the activity rewarding, even though competition was part of the motivation."],
+  40:[3,"The main reward was the immediate humor of throwing a pie at a friend, rather than experimenting with different approaches."],
+  41:[4,"Repeated physical effort and friendly competition were engaging, but the primary motivation appeared to be seeing who could go faster."],
+  42:[5,"Experimenting with design solutions and collaborating can be rewarding, but the description focuses more on completing the project than enjoying the process."]
 };
 const scoreOf=row=>(REWARD[row]||[0])[0];
 
@@ -367,7 +367,7 @@ function renderGarden(){
   const list=$('plants'),vis=new Set(visibleEntries().map(e=>e.row));
   list.innerHTML=entries.map(e=>{
     const score=scoreOf(e.row),f=FEELINGS[e._feel];
-    const label=`${nameOf(e)}. ${e.time||'Time not recorded'}. Feeling: ${orNR(e.feeling)}. Pull: ${PULLS[e._pull]}. ${score?`Rated ${score} of 5`:'Not yet rated'}.`;
+    const label=`${nameOf(e)}. ${e.time||'Time not recorded'}. Feeling: ${orNR(e.feeling)}. Pull: ${PULLS[e._pull]}. ${score?`Rated ${score} of 10`:'Not yet rated'}.`;
     const base=e.photo?`<img src="${esc(e.photo)}" alt="" loading="lazy" decoding="async">`:'No photo';
     const dim=feelingFocus&&e._feel!==feelingFocus?' dim':'';
     const cur=openRow===e.row?' aria-current="true"':'';
@@ -383,7 +383,7 @@ function renderGrid(){
   const inner=$('garden-inner'),axis=$('axis-y');
   inner.querySelectorAll('.grid').forEach(n=>n.remove());
   axis.querySelectorAll('.tick').forEach(n=>n.remove());
-  for(let lv=1;lv<=5;lv++){
+  for(let lv=1;lv<=10;lv++){
     const y=H-lv*STEP;
     const t=document.createElement('span');t.className='tick';t.style.top=y+'px';t.textContent=lv;axis.append(t);
   }
@@ -417,7 +417,7 @@ function renderDetail(e){
   }else{
     media=`<div class="no-photo"><span>No photo was submitted for this moment.</span></div>`;
   }
-  const facts=[['When',formatWhen(e)],['Where',orNR(e.location)],['Key tool',orNR(e.key_tool)],['Number of people',PEOPLE[e.row]||'Not recorded'],['Pull',orNR(e.pull)],['Feeling',orNR(e.feeling)],['Safe because',orNR(e.trust)],['Rewarding',score?`${score} of 5`:'Not rated']];
+  const facts=[['When',formatWhen(e)],['Where',orNR(e.location)],['Key tool',orNR(e.key_tool)],['Number of people',PEOPLE[e.row]||'Not recorded'],['Pull',orNR(e.pull)],['Feeling',orNR(e.feeling)],['Safe because',orNR(e.trust)],['Rewarding',score?`${score} of 10`:'Not rated']];
   const notes=[['Domain',e.domain],['Group',e.group],['Mode',e.mode],['Medium',e.medium],['Did the observer take part?',e.self_observed],
     ['What made the tool playful',[e.playful,e.playful_why].filter(Boolean).join(' — ')],['Why this pull',e.pull_why],
     ['Signs of play',[e.signs,e.signs_why].filter(Boolean).join(' — ')],['Why this feeling',e.feeling_why],['Anything else',e.anything_else]].filter(([,v])=>v);
@@ -429,7 +429,7 @@ function renderDetail(e){
       <h2 id="detail-title" tabindex="-1">${esc(nameOf(e))}</h2>
       <p class="detail-desc">${esc(orNR(e.description))}</p>
       <dl class="facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-      ${why?`<figure class="quote"><p>“${esc(why)}”</p><figcaption>Why it was rewarding (${score} of 5)</figcaption></figure>`:''}
+      ${why?`<figure class="quote"><p>“${esc(why)}”</p><figcaption>Why it was rewarding (${score} of 10)</figcaption></figure>`:''}
       ${notes.length?`<details class="notes"><summary>Full observation notes</summary>${notes.map(([k,v])=>`<h3>${k}</h3><p>${esc(v)}</p>`).join('')}</details>`:''}
       <nav class="pager" aria-label="Moments">${pager(prev,'← Previous','prev')}${pager(next,'Next moment →','next')}</nav>
     </div>`;
@@ -487,7 +487,7 @@ fetch('data/play-time-database.csv')
     // Order by time of day, 12 AM → 11:59 PM; entries with no time go last.
     entries.sort((a,b)=>(a._min??1e9)-(b._min??1e9)||a.date.localeCompare(b.date)||a.row-b.row);
     entries.forEach(e=>byRow[e.row]=e);
-    $('garden-hint').textContent=`${entries.length} moments, ordered by time of day from 12 AM to 11:59 PM. Taller plants were more rewarding (rated 1–5). Scroll sideways to see them all, and tap a plant to open it.`;
+    $('garden-hint').textContent=`${entries.length} moments, ordered by time of day from 12 AM to 11:59 PM. Taller plants were more rewarding (rated 1–10). Scroll sideways to see them all, and tap a plant to open it.`;
     renderKeys();renderGrid();route();
   })
   .catch(err=>{
