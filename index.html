@@ -97,7 +97,9 @@
   .plants li[hidden]{display:none}
   /* Part-of-day bands (from the sketch): a tinted band behind each group's plants
      and a matching tinted label box. */
-  .group{--g-bg:transparent;display:flex;flex-direction:column}
+  /* Two shared rows across all groups (bands, then labels) so every band and every label lines up exactly */
+  .plants{display:grid;grid-auto-flow:column;grid-template-rows:1fr auto;justify-content:start}
+  .group{--g-bg:transparent;display:grid;grid-row:span 2;grid-template-rows:subgrid}
   .group-night{--g-bg:#e6ebf9}
   .group-morning{--g-bg:#fdf8e6}
   .group-afternoon{--g-bg:#fdf0e8}
@@ -186,7 +188,8 @@
     .garden-scroll{display:block;overflow:visible;padding-bottom:0;border-bottom:0}
     .axis-y,.axis-x-ends,.axis-x-title{display:none}
     .garden-inner{width:100%}
-    .plants{flex-direction:column;gap:20px;padding:0}
+    .plants{display:flex;flex-direction:column;gap:20px;padding:0}
+    .group{display:flex;flex-direction:column}
     .group-plants{flex-direction:column;gap:8px;padding:10px}
     .group-label{order:-1;margin:0 0 6px;font-size:1.125rem}
     .prow{background:var(--paper)}
