@@ -7,25 +7,27 @@
 <meta name="description" content="An archive of 41 observations of play at Northeastern University, grown as a garden ordered by time of day.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme:light;
-    --ink:#111;
-    --muted:#555;
-    --line:#cfcfcf;
-    --panel:#ececec;
-    --panel-line:#bdbdbd;
-    --paper:#fff;
-    --selected:#f3ede3;      /* beige highlight from sketch 5 */
-    --stem:#43a83b;
-    --leaf-fill:#e4f4e1;
-    --leaf-line:#4c9e45;
+    --ink:#1d1d1b;
+    --muted:#5c5850;
+    --line:#d8d2c6;
+    --panel:#efebe3;
+    --panel-line:#d3ccbf;
+    --paper:#f8f6f1;          /* warm paper, from the reference */
+    --card:#fffdf9;
+    --selected:#ece4d6;
+    --stem:#2b2a27;
+    --leaf-fill:#a9b3a6;      /* muted sage teardrop leaves */
+    --ring:#e4ded3;
     --focus:#1a56db;
+    --serif:"IBM Plex Serif",Georgia,serif;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.5}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.55}
   a{color:inherit}
   :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -33,8 +35,8 @@
   .skip:focus{top:8px}
 
   /* Site bar */
-  .site-bar{border-bottom:2px solid var(--ink);padding:14px 16px}
-  .site-name{font-size:clamp(1.15rem,3.2vw,1.6rem);font-weight:500;text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+  .site-bar{border-bottom:1px solid var(--ink);padding:10px 16px}
+  .site-name{font-family:var(--serif);font-size:clamp(1.05rem,2.8vw,1.35rem);font-weight:400;letter-spacing:.02em;text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
 
   .layout{padding:0 16px 32px}
   @media(min-width:900px){
@@ -48,16 +50,16 @@
   /* Intro */
   .intro{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:flex-start;padding-top:20px}
   .intro-text{flex:1 1 520px;max-width:760px}
-  h1{font-size:clamp(2.2rem,7vw,3.6rem);font-weight:800;line-height:1;margin:0 0 12px;letter-spacing:-.02em}
-  .tagline{font-size:clamp(1.15rem,3vw,1.45rem);margin:0 0 10px;font-weight:500}
-  .definition{margin:0;color:#222;max-width:68ch}
+  h1{font-family:var(--serif);font-size:clamp(2.4rem,7.5vw,4rem);font-weight:400;line-height:1;margin:0 0 6px;letter-spacing:.01em}
+  .tagline{font-family:var(--serif);font-size:clamp(1.1rem,2.8vw,1.4rem);margin:0 0 14px;font-weight:300}
+  .definition{margin:0;color:#3a3833;max-width:68ch;font-size:1rem}
   .definition strong{font-weight:700}
 
   /* Pull filter chips (top right in sketch) */
   .filters{flex:0 1 auto}
   .filters h2{font-size:.95rem;font-weight:600;margin:0 0 8px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
-  .chip{font:inherit;font-weight:600;font-size:1rem;min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer}
+  .chip{font:inherit;font-weight:500;font-size:1rem;min-height:44px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
   .chip[aria-pressed="true"]{background:var(--ink);color:#fff}
 
   /* Keys */
@@ -82,14 +84,15 @@
   .axis-y .axis-title{position:absolute;left:0;top:50%;transform:translate(-30%,-50%) rotate(-90deg);font-size:1.1rem;font-weight:700;white-space:nowrap}
   .axis-y .tick{position:absolute;right:6px;font-size:.85rem;color:var(--muted);transform:translateY(-50%)}
   .garden-inner{position:relative;flex:none}
-  .grid{position:absolute;left:0;right:0;border-top:2px dashed #d9d9d9;pointer-events:none}
+  .grid{position:absolute;left:0;right:0;border-top:1px dashed #d6cfc2;pointer-events:none}
+  .baseline{position:absolute;left:0;right:0;border-top:1.5px solid var(--ink);pointer-events:none}
   .plants{display:flex;list-style:none;margin:0;padding:0 8px;position:relative}
   .plants li[hidden]{display:none}
   .plant{display:flex;flex-direction:column;align-items:center;width:100px;padding:0 4px 10px;text-decoration:none;color:var(--ink);border-radius:10px;transition:opacity .2s}
   .plant svg{display:block;overflow:visible}
   .plant[aria-current="true"]{background:var(--selected)}
   .plant.dim{opacity:.22}
-  .base{width:64px;height:64px;border-radius:50%;border:2px solid var(--ink);overflow:hidden;background:var(--panel);margin-top:-2px;flex:none;display:flex;align-items:center;justify-content:center;font-size:.7rem;text-align:center;line-height:1.1;color:var(--muted)}
+  .base{position:relative;z-index:1;width:72px;height:64px;clip-path:url(#cushion);overflow:hidden;background:#ddd6c9;margin-top:-4px;flex:none;display:flex;align-items:center;justify-content:center;font-size:.72rem;text-align:center;line-height:1.1;color:var(--muted)}
   .base img{width:100%;height:100%;object-fit:cover;display:block}
   .plant-name{margin-top:8px;font-size:.9rem;font-weight:600;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:92px}
   .plant-time{font-size:.8rem;color:var(--muted);text-align:center}
@@ -103,7 +106,8 @@
   .btn[aria-disabled="true"]{opacity:.4;cursor:default}
 
   /* Detail panel (sketch 5) */
-  #detail{background:var(--panel);border:2px solid var(--panel-line);margin-top:20px}
+  #detail{background:var(--card);border:1px solid var(--panel-line);margin-top:20px}
+  .detail-body h2{font-family:var(--serif);font-weight:500}
   @media(min-width:900px){#detail{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
   .detail-top{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:2px solid var(--panel-line)}
   .media{background:#dcdcdc;border-bottom:2px solid var(--panel-line)}
@@ -121,7 +125,7 @@
   .facts dt{font-weight:600}
   .facts dd{margin:0;text-align:right;white-space:pre-line;overflow-wrap:anywhere}
   @media(max-width:420px){.facts div{grid-template-columns:1fr}.facts dd{text-align:left}}
-  .quote{margin:0 0 18px;padding:12px 14px;border:2px solid var(--ink);background:#dedede}
+  .quote{margin:0 0 18px;padding:12px 14px;border-left:3px solid var(--ink);background:var(--panel);font-family:var(--serif)}
   .quote p{margin:0}
   .quote figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
   .rate{border:2px solid var(--panel-line);background:var(--paper);padding:12px 14px;margin:0 0 18px}
@@ -147,6 +151,11 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <clipPath id="cushion" clipPathUnits="objectBoundingBox">
+    <path d="M.5 .06 C.78 .02 .98 .08 .97 .5 C.98 .92 .78 .98 .5 .94 C.22 .98 .02 .92 .03 .5 C.02 .08 .22 .02 .5 .06 Z"/>
+  </clipPath>
+</svg>
 <a class="skip" href="#garden">Skip to the garden</a>
 <header class="site-bar">
   <a class="site-name" href="#garden">Northeastern Student Play Garden</a>
@@ -228,13 +237,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 // ---------- Encodings ----------
 const FEELINGS={
-  humor:{label:'Humor or Silliness',fill:'#fdd9b5',stroke:'#d9661a'},
-  joy:{label:'Joy or Delight',fill:'#f8c8dc',stroke:'#c93a7a'},
-  focus:{label:'Focus or Presence',fill:'#c7ddf6',stroke:'#2f6fc0'},
-  awe:{label:'Awe or Wonder',fill:'#fbe9a2',stroke:'#a87e00'},
-  calm:{label:'Calm or Content',fill:'#dfd2f5',stroke:'#7550c2'},
-  excite:{label:'Excitement',fill:'#f7c5c5',stroke:'#c23636'},
-  other:{label:'Other',fill:'#e0e0e0',stroke:'#666'}
+  humor:{label:'Humor or Silliness',fill:'#f6a65c',stroke:'#c96a1c'},
+  joy:{label:'Joy or Delight',fill:'#f29cc8',stroke:'#c5498a'},
+  focus:{label:'Focus or Presence',fill:'#70a8ec',stroke:'#3a70bb'},
+  awe:{label:'Awe or Wonder',fill:'#f2cf55',stroke:'#b08f12'},
+  calm:{label:'Calm or Content',fill:'#b9a7ea',stroke:'#7d63c4'},
+  excite:{label:'Excitement',fill:'#ec8080',stroke:'#b94444'},
+  other:{label:'Other',fill:'#b8b2a6',stroke:'#7c776d'}
 };
 function feelingKey(f){
   f=f.toLowerCase();
@@ -259,8 +268,11 @@ const FILTERS=[['all','All moments'],['curiosity','Curiosity'],['challenge','Cha
 
 // ---------- Flower head shapes (centered at 0,0) ----------
 const pol=(r,a)=>[r*Math.cos(a),r*Math.sin(a)];
-function head(kind,fill,stroke){
-  const st=`fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"`;
+// Flat, slightly translucent petals that multiply where they overlap (reference style).
+// Pass outline=true for the gray legend glyphs.
+function head(kind,fill,stroke,outline){
+  const st=outline?`fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"`
+    :`fill="${fill}" fill-opacity=".88" style="mix-blend-mode:multiply"`;
   let s='';
   if(kind==='curiosity'){
     for(let i=0;i<5;i++){const[x,y]=pol(9,-Math.PI/2+i*2*Math.PI/5);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" ${st}/>`}
@@ -284,9 +296,12 @@ function head(kind,fill,stroke){
   }else{
     s+=`<circle r="7" ${st}/>`;
   }
+  if(!outline)s+=`<circle r="2" fill="var(--stem)"/>`;
   return s;
 }
-const leaf=(x,y,deg)=>`<ellipse cx="${x}" cy="${y}" rx="13" ry="6" transform="rotate(${deg} ${x} ${y})" fill="var(--leaf-fill)" stroke="var(--leaf-line)" stroke-width="1.5"/>`;
+// Teardrop leaf: point at (x,y) on the stem, rounded end outward, rotated by deg (0 = straight up).
+const leaf=(x,y,deg)=>`<path d="M0 0 C3 -3 9 -10 9 -16 A9 9 0 0 0 -9 -16 C-9 -10 -3 -3 0 0 Z" transform="translate(${x} ${y}) rotate(${deg})" fill="var(--leaf-fill)" fill-opacity=".85"/>`;
+const leafIcon=(w,h)=>`<svg width="${w}" height="${h}" viewBox="-12 -27 24 28" aria-hidden="true" focusable="false">${leaf(0,0,0)}</svg>`;
 
 // ---------- Geometry ----------
 const H=360, STEP=64, W=92, SPROUT=30;
@@ -320,16 +335,23 @@ const $=id=>document.getElementById(id);
 function visibleEntries(){return entries.filter(e=>pullFilter==='all'||e._pull===pullFilter)}
 
 function plantSVG(e){
-  const score=scoreOf(e.row),len=stemLen(score),cx=W/2,top=H-len,f=FEELINGS[e._feel];
+  const score=scoreOf(e.row),len=stemLen(score),cx=W/2,f=FEELINGS[e._feel];
+  // Gentle, repeatable lean per entry so stems curve like the reference.
+  const lean=score?((+e.row*37)%25)-12:((+e.row*37)%7)-3;
+  const P0=[cx,H],P1=[cx-lean*.4,H-len*.55],P2=[cx+lean,H-len];
+  const at=t=>[0,1].map(k=>(1-t)*(1-t)*P0[k]+2*(1-t)*t*P1[k]+t*t*P2[k]);
   let leaves='';
   for(let i=0;i<score;i++){
-    const y=Math.round(H-len*(i+1)/(score+1.2)),side=i%2?1:-1;
-    leaves+=leaf(cx+side*13,y,side*-32);
+    const[x,y]=at((i+1)/(score+1.4)),side=i%2?1:-1;
+    leaves+=leaf(x.toFixed(1),y.toFixed(1),side*58);
   }
+  const[tx,ty]=P2;
+  const rings=score?[22,30,38].map(r=>`<circle cx="${tx}" cy="${ty}" r="${r}" fill="none" stroke="var(--ring)" stroke-width="1"/>`).join(''):'';
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
-    <line x1="${cx}" y1="${H}" x2="${cx}" y2="${top}" stroke="var(--stem)" stroke-width="4" stroke-linecap="round"/>
+    ${rings}
+    <path d="M${P0} Q${P1} ${P2}" fill="none" stroke="var(--stem)" stroke-width="1.6" stroke-linecap="round"/>
     ${leaves}
-    <g transform="translate(${cx} ${top})">${head(e._pull,f.fill,f.stroke)}</g>
+    <g transform="translate(${tx} ${ty}) scale(1.2)">${head(e._pull,f.fill,f.stroke)}</g>
   </svg>`;
 }
 
@@ -358,6 +380,7 @@ function renderGrid(){
     const g=document.createElement('div');g.className='grid';g.style.top=y+'px';inner.prepend(g);
     const t=document.createElement('span');t.className='tick';t.style.top=y+'px';t.textContent=lv;axis.append(t);
   }
+  const b=document.createElement('div');b.className='baseline';b.style.top=(H+28)+'px';inner.prepend(b);
 }
 
 function renderKeys(){
@@ -367,9 +390,9 @@ function renderKeys(){
       <span class="dot" style="background:${f.fill};border-color:${f.stroke}"></span>${esc(f.label)} <span class="count">(${counts[k]})</span></button></li>`).join('');
   const pulls=[...new Set(entries.map(e=>e._pull))];
   const order=Object.keys(PULLS).filter(k=>pulls.includes(k));
-  $('pull-key').innerHTML=order.map(k=>`<li><svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true">${head(k,'#e6e6e6','#333')}</svg>${esc(PULLS[k])}</li>`).join('');
+  $('pull-key').innerHTML=order.map(k=>`<li><svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true">${head(k,'#e2ddd3','#3a3833',true)}</svg>${esc(PULLS[k])}</li>`).join('');
   $('chips').innerHTML=FILTERS.map(([k,l])=>`<li><button type="button" class="chip" data-pull="${k}" aria-pressed="${pullFilter===k}">${l}</button></li>`).join('');
-  $('reward-key').innerHTML=[1,2,3,4,5].map(n=>`<figure><svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true">${leaf(15,10,-30)}</svg><figcaption>${n}</figcaption></figure>`).join('');
+  $('reward-key').innerHTML=[1,2,3,4,5].map(n=>`<figure>${leafIcon(18,21)}<figcaption>${n}</figcaption></figure>`).join('');
 }
 
 function announce(msg){$('status').textContent=msg}
@@ -405,7 +428,7 @@ function renderDetail(e){
         <fieldset>
           <legend>How rewarding was this moment?</legend>
           <p class="hint">1 = low, 5 = high</p>
-          <div class="scores">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="score" value="${n}"${r.score===n?' checked':''}><span><svg width="24" height="14" viewBox="0 0 30 20" aria-hidden="true">${leaf(15,10,-30)}</svg>${n}</span></label>`).join('')}</div>
+          <div class="scores">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="score" value="${n}"${r.score===n?' checked':''}><span>${leafIcon(14,16)}${n}</span></label>`).join('')}</div>
         </fieldset>
         <label class="lbl" for="rate-text" style="display:block;margin-top:12px">What made it rewarding?</label>
         <textarea id="rate-text" name="text">${esc(r.text||'')}</textarea>
