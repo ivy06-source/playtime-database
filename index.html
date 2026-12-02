@@ -247,7 +247,8 @@ function pullKey(p){
   for(const k of ['curiosity','challenge','gratification','visibility','urgency','community']) if(p.includes(k))return k;
   return'none';
 }
-const FILTERS=[['all','All moments'],['curiosity','Curiosity'],['challenge','Challenge'],['gratification','Gratification']];
+const FILTERS=[['all','All moments'],['curiosity','Curiosity'],['challenge','Challenge'],['gratification','Gratification'],
+  ['visibility','Visibility'],['urgency','Urgency'],['community','Community'],['none','Not recorded']];
 
 // ---------- Flower head shapes (centered at 0,0) ----------
 const pol=(r,a)=>[r*Math.cos(a),r*Math.sin(a)];
@@ -490,7 +491,7 @@ document.addEventListener('click',ev=>{
     pullFilter=chip.dataset.pull;renderKeys();renderGarden();
     if(openRow)renderDetail(byRow[openRow]);
     const n=visibleEntries().length;
-    announce(pullFilter==='all'?`Showing all ${n} moments.`:`Showing ${n} moments pulled by ${PULLS[pullFilter].toLowerCase()}.`);
+    announce(pullFilter==='all'?`Showing all ${n} moments.`:pullFilter==='none'?`Showing ${n} moment with no pull recorded.`:`Showing ${n} moments pulled by ${PULLS[pullFilter].toLowerCase()}.`);
     $('garden-scroll').scrollLeft=0;
     return;
   }
