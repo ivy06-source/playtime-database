@@ -325,6 +325,12 @@ function formatWhen(e){
     d=dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}
   return [d,e.time||'time not recorded'].filter(Boolean).join(', ');
 }
+// Total people playing, counted by hand from each entry's who_was_playing answer.
+// Entries that describe a crowd or group without a number say so instead of guessing.
+const PEOPLE={2:'3',3:'4',4:'2',5:'1',6:'11',7:'2',8:'1',9:'About 10',10:'2',11:'2',12:'7',13:'3',14:'1',15:'1',16:'4',
+  17:'About 6',18:'4',19:'5',20:'A whole project team (number not given)',21:'1, plus a dog',22:'A sorority and potential new members (number not given)',
+  23:'2',24:'5',25:'A choir and audience (number not given)',26:'1',27:'Several (number not given)',28:'3',29:'1',30:'2',31:'8',32:'3',
+  33:'4',34:'1',35:'A stadium crowd (number not given)',36:'4',37:'2',38:'1',39:'About 6',40:'2',41:'2',42:'8'};
 const nameOf=e=>e.activity||'Untitled moment';
 const orNR=v=>v||'Not recorded';
 
@@ -411,7 +417,7 @@ function renderDetail(e){
   }else{
     media=`<div class="no-photo"><span>No photo was submitted for this moment.</span></div>`;
   }
-  const facts=[['When',formatWhen(e)],['Where',orNR(e.location)],['Key tool',orNR(e.key_tool)],['Who was playing',orNR(e.who_was_playing)],['Pull',orNR(e.pull)],['Feeling',orNR(e.feeling)],['Safe because',orNR(e.trust)]];
+  const facts=[['When',formatWhen(e)],['Where',orNR(e.location)],['Key tool',orNR(e.key_tool)],['Number of people',PEOPLE[e.row]||'Not recorded'],['Pull',orNR(e.pull)],['Feeling',orNR(e.feeling)],['Safe because',orNR(e.trust)]];
   const notes=[['Domain',e.domain],['Group',e.group],['Mode',e.mode],['Medium',e.medium],['Did the observer take part?',e.self_observed],
     ['What made the tool playful',[e.playful,e.playful_why].filter(Boolean).join(' — ')],['Why this pull',e.pull_why],
     ['Signs of play',[e.signs,e.signs_why].filter(Boolean).join(' — ')],['Why this feeling',e.feeling_why],['Anything else',e.anything_else]].filter(([,v])=>v);
