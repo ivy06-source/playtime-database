@@ -89,14 +89,15 @@
   .garden-section{margin-top:12px}
   .garden-hint{font-size:.95rem;color:var(--muted);margin:0 0 6px}
   .garden-scroll{display:flex;overflow-x:auto;overscroll-behavior-x:contain;border-bottom:1px solid var(--line);padding-bottom:8px;-webkit-overflow-scrolling:touch}
-  .axis-y{position:relative;flex:none;width:58px;height:368px}
+  .axis-y{position:absolute;left:0;top:0;width:52px;height:368px;z-index:3;pointer-events:none}
   .axis-y-title{margin:0 0 4px;font-size:1.1rem;font-weight:700}
   .axis-y .tick{position:absolute;right:6px;font-size:.85rem;color:var(--muted);transform:translateY(-50%)}
   .garden-inner{position:relative;flex:none}
   /* Quiet guide line at each rating level, drawn under the plants */
-  .grid-line{position:absolute;left:0;right:0;height:0;border-top:1px solid rgba(29,29,27,.09);pointer-events:none;z-index:0}
-  .plants .plant{position:relative;z-index:1}
-  .plants{display:flex;list-style:none;margin:0;padding:0 8px;position:relative}
+  .grid-line{position:absolute;left:50px;right:0;height:0;border-top:1px solid rgba(29,29,27,.09);pointer-events:none;z-index:1}
+  .plants .plant{position:relative;z-index:2}
+  @media(min-width:641px){.first-shown .group-plants{padding-left:56px}}  /* room for the 1-10 numbers on the first band */
+  .plants{display:flex;list-style:none;margin:0;padding:0 8px 0 0;position:relative}
   .plants li[hidden]{display:none}
   /* Part-of-day bands (from the sketch): a tinted band behind each group's plants
      and a matching tinted label box. */
@@ -354,8 +355,8 @@
       <p class="sr-only" id="garden-hint">Scroll sideways to see every entry. Tap a plant to open it.</p>
       <p class="axis-y-title" aria-hidden="true">Rewarding ↑</p>
       <div class="garden-scroll" id="garden-scroll" role="region" aria-label="Garden, scrolls sideways" tabindex="0">
-        <div class="axis-y" id="axis-y" aria-hidden="true"></div>
         <div class="garden-inner" id="garden-inner">
+          <div class="axis-y" id="axis-y" aria-hidden="true"></div>
           <div class="phone-scale phone-only" aria-hidden="true">
             <span class="ps-time" id="ps-time">Time of day ↓</span>
             <span class="ps-title">Rewarding →</span>
@@ -649,10 +650,12 @@ function renderGarden(){
       <span class="plant-name">${esc(nameOf(e))}</span>
       <span class="plant-time">${esc(subLabel(e))}</span></a></li>`;
   };
+  let firstDone=false;
   list.innerHTML=groupsOf(entries).map(g=>{
     const shown=g.items.filter(e=>vis.has(e.row)).length;
+    const first=shown&&!firstDone?(firstDone=true,' first-shown'):'';
     const label=g.label?`<h3 class="group-label">${esc(g.label)} <span class="group-range">${esc(g.range)}${g.range?' · ':''}${shown} ${shown===1?'entry':'entries'}</span></h3>`:'';
-    return `<li class="group ${g.label?'group-'+g.key:'no-label'}"${shown?'':' hidden'}><ol class="group-plants">${g.items.map(plantItem).join('')}</ol>${label}</li>`;
+    return `<li class="group ${g.label?'group-'+g.key:'no-label'}${first}"${shown?'':' hidden'}><ol class="group-plants">${g.items.map(plantItem).join('')}</ol>${label}</li>`;
   }).join('');
   if(!vis.size)list.innerHTML='<li class="empty">No entries match this filter.</li>';
 }
