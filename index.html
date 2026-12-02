@@ -95,11 +95,19 @@
   .garden-inner{position:relative;flex:none}
   .plants{display:flex;list-style:none;margin:0;padding:0 8px;position:relative}
   .plants li[hidden]{display:none}
-  .plants{gap:28px}
-  .group{display:flex;flex-direction:column}
-  .group-plants{display:flex;list-style:none;margin:0;padding:0}
-  .group-label{margin:10px 6px 0;padding-top:6px;border-top:2px solid var(--ink);font-size:1rem;font-weight:700}
-  .group-range{font-weight:500;color:var(--muted)}
+  /* Part-of-day bands (from the sketch): a tinted band behind each group's plants,
+     a matching outline, and neighbouring bands overlap slightly. */
+  .group{--g-bg:transparent;--g-line:transparent;display:flex;flex-direction:column}
+  .group-night{--g-bg:rgba(210,219,245,.55);--g-line:transparent}
+  .group-morning{--g-bg:rgba(250,234,170,.35);--g-line:#e9c25a}
+  .group-afternoon{--g-bg:rgba(250,205,180,.35);--g-line:#e8893a}
+  .group-evening{--g-bg:rgba(200,222,250,.4);--g-line:#5aa0e6}
+  .group-none{--g-bg:rgba(0,0,0,.035);--g-line:var(--line)}
+  .group-plants{display:flex;list-style:none;margin:0;padding:8px 12px 0;background:var(--g-bg);border:1.5px solid var(--g-line)}
+  .group + .group{margin-left:-14px}
+  .group-label{margin:6px 0 0;padding:6px 12px;background:var(--g-bg);border:1.5px solid var(--g-line);font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .group-range{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
+  .no-label .group-plants{padding:0;border:0}
   .plant{display:flex;flex-direction:column;align-items:center;width:124px;padding:0 4px 10px;text-decoration:none;color:var(--ink);border-radius:10px;transition:opacity .2s}
   .plant svg{display:block;overflow:visible}
   .plant[aria-current="true"]{background:var(--selected)}
@@ -180,8 +188,10 @@
     .axis-y,.axis-x-ends,.axis-x-title{display:none}
     .garden-inner{width:100%}
     .plants{flex-direction:column;gap:20px;padding:0}
-    .group-plants{flex-direction:column;gap:8px}
-    .group-label{order:-1;margin:0 0 8px;padding:0;border-top:0;font-size:1.125rem}
+    .group-plants{flex-direction:column;gap:8px;padding:10px}
+    .group + .group{margin-left:0}
+    .group-label{order:-1;margin:0 0 6px;font-size:1.125rem}
+    .prow{background:var(--paper)}
     .group-range{display:block;font-size:1rem}
     .plant.prow{width:auto;display:grid;grid-template-columns:60px 1fr;align-items:center;padding:10px 10px 12px;border:1px solid var(--line);border-radius:12px}
     .prow .base{width:60px;height:60px;margin:0}
@@ -590,7 +600,7 @@ function plantSVG(e){
 
 // Parts of the day used to group the garden when arranged by time of day.
 const DAYPARTS=[
-  {key:'night',label:'Night',range:'12–6 AM',from:0,to:360},
+  {key:'night',label:'Late Night',range:'12–6 AM',from:0,to:360},
   {key:'morning',label:'Morning',range:'6 AM–12 PM',from:360,to:720},
   {key:'afternoon',label:'Afternoon',range:'12–6 PM',from:720,to:1080},
   {key:'evening',label:'Evening',range:'6 PM–12 AM',from:1080,to:1440}
@@ -621,7 +631,7 @@ function renderGarden(){
   list.innerHTML=groupsOf(entries).map(g=>{
     const shown=g.items.filter(e=>vis.has(e.row)).length;
     const label=g.label?`<h3 class="group-label">${esc(g.label)} <span class="group-range">${esc(g.range)}${g.range?' · ':''}${shown} ${shown===1?'moment':'moments'}</span></h3>`:'';
-    return `<li class="group${g.label?'':' no-label'}"${shown?'':' hidden'}><ol class="group-plants">${g.items.map(plantItem).join('')}</ol>${label}</li>`;
+    return `<li class="group ${g.label?'group-'+g.key:'no-label'}"${shown?'':' hidden'}><ol class="group-plants">${g.items.map(plantItem).join('')}</ol>${label}</li>`;
   }).join('');
   if(!vis.size)list.innerHTML='<li class="empty">No moments match this filter.</li>';
 }
