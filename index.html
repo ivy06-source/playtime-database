@@ -447,45 +447,65 @@ function pullKey(p){
 }
 
 // ---------- Pixel-art flowers (one flower per pull, centered at 0,0) ----------
-// 15x15 pixel grids. o = outline (feeling's darker partner), f = fill (feeling color),
-// h = highlight (lighter fill), c = center (dark), . = empty.
-const PIXEL_FLOWERS={
-  curiosity:["...............",".....ooooo.....","...oohhhhfoo...","..ohhoooooffo..","..ohoohfffofo..",".oohohoooofofo.",".ohooooofofofo.",".ohoffooofofoo.",".oofoffofoofoo.",".oofoofffofofo.","..oofooooffoo..","..ofoffffoofo..","...ooooooooo...",".....ooooo.....","..............."],      // Rose
-  challenge:["...............","...o...o...o...","...o...o...o...","..oho.oho.ofo..","..oho.ofo.ofo..",".ohhhofffofffo.",".ohhhofffofffo.",".ohhfofffofffo.","..offofffoffo..","..offofffoffo..","..offfffffffo..","...offfffffo...","....oofffoo....","......ooo......","..............."],     // Tulip
-  gratification:["......o.o......","....ooo.ooo....","..o..oo.oo..o..","..oo.ohofo.oo..",".oohohhfffofoo.","...ohcccccfo...","ooohhcccccffooo","ohhhfcccccffffo","oooffcccccffooo","...ofcccccfo...",".oofofffffofoo.","..oo.ofofo.oo..","..o..oo.oo..o..","....ooo.ooo....","......o.o......"], // Sunflower
-  visibility:[".......o.......","......oho......","......oho......",".ooo..oho..ooo.",".ohho.ofo.offo.",".ohhhofffofffo.","..ohhfffffffo..",".ohhfffcfffffo.",".ohffffcfffffo.",".ooffoooooffoo.","...oofffffoo...",".....offfo.....",".....offfo.....","......ooo......","..............."],    // Orchid
-  urgency:[".......o.......","......oho......","..oooohchoooo..",".ochhhhhffffco.",".ohhchofofcffo.","..ohho.o.offo..",".ohho.ofo.offo.","ohchfofcfoffcfo",".ohfo.ofo.offo.","..offo.o.offo..","..ofcfofofcfo..","...offfffffo...","....oofcfoo....","......ofo......",".......o......."],       // Hydrangea
-  community:[".......o.......","....o..o..o....","....ooohooo....","....ohhhffo....",".ooohhofoffooo.","..ohhofffoffo..","..ohoffcffofo..","oohhffcccffffoo","..ofoffcffofo..","..offofffoffo..",".oooffofoffooo.","....offfffo....","....ooofooo....","....o..o..o....",".......o......."],     // Dahlia
-  none:["......ooo......","......oho......","..oo...o...oo..","..oho..o..ofo..","...oo..o..oo...",".....oofoo.....","oo...occco...oo","ohooofcccfooofo","oo...occco...oo",".....oofoo.....","...oo..o..oo...","..ofo..o..ofo..","..oo...o...oo..","......ofo......","......ooo......"]            // Daisy
-};
+// Soft pixel style: each flower is built from overlapping petals on a 21x21 grid. Every
+// petal is shaded on its own (highlight upper-left, shadow lower-right, darker edge where
+// it overlaps the petal behind), with a green cup underneath. Each flower/color pair is
+// drawn once into a hidden <defs> and reused with <use>, so the page stays light.
 const FLOWER_NAMES={curiosity:'Rose',challenge:'Tulip',gratification:'Sunflower',visibility:'Orchid',urgency:'Hydrangea',community:'Dahlia',none:'Daisy'};
-const PX=2.4;   // size of one pixel in flower units (15 x 2.4 = 36 wide)
+const PX=1.8, FG=21, FC=10;            // pixel size, grid size, grid center
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
-const lighten=(hex,a)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-a)+255*a).toString(16).padStart(2,'0')).join('');
-// Pass outline=true for the gray glyphs in the key and on the detail page.
-function head(kind,fill,stroke,outline){
-  const grid=PIXEL_FLOWERS[kind]||PIXEL_FLOWERS.none;
-  const col=outline?{o:stroke,f:fill,h:'#f3f0ea',c:stroke,d:fill}:{o:stroke,f:fill,h:lighten(fill,.5),c:'var(--stem)',d:mix(fill,stroke,.45)};
-  const off=-(grid.length*PX)/2,mid=(grid.length-1)/2;
-  let out='';
-  // light from the upper left: lower-right petals get a darker tone, with a dithered edge between tones
-  const shaded=grid.map((row,y)=>[...row].map((ch,x)=>{
-    if(ch!=='f')return ch;
-    const d=(x-mid)+(y-mid);
-    if(d>=3||(d===2&&(x+y)%2))return 'd';
-    if(d===-3&&(x+y)%2)return 'h';
-    return ch;
-  }).join(''));
-  shaded.forEach((row,y)=>{          // merge runs of the same color into one rect per row
-    let x=0;
-    while(x<row.length){
-      const ch=row[x];let w=1;
-      while(x+w<row.length&&row[x+w]===ch)w++;
-      if(col[ch])out+=`<rect x="${(off+x*PX).toFixed(1)}" y="${(off+y*PX).toFixed(1)}" width="${(w*PX+.05).toFixed(2)}" height="${(PX+.05).toFixed(2)}" fill="${col[ch]}"/>`;
-      x+=w;
+const lighten=(hex,a)=>mix(hex,'#ffffff',a);
+const ring=(n,dist,rx,ry,off=0)=>Array.from({length:n},(_,i)=>{const a=off+i*2*Math.PI/n;return{cx:FC+dist*Math.cos(a),cy:FC+dist*Math.sin(a),rx,ry,a:a+Math.PI/2}});
+const FLOWER_PARTS={                      // petals listed back to front
+  curiosity:[...ring(7,5.6,4.0,4.0),...ring(5,3.2,3.3,3.3,.6),{cx:FC,cy:FC-.3,rx:2.6,ry:2.6,a:0}],                       // Rose
+  challenge:[{cx:FC,cy:5.6,rx:3.6,ry:3.4,a:0},{cx:5.6,cy:10.2,rx:4.3,ry:6.6,a:-.28},{cx:14.4,cy:10.2,rx:4.3,ry:6.6,a:.28},{cx:FC,cy:9.6,rx:4.4,ry:7.4,a:0}], // Tulip
+  gratification:[...ring(12,6.8,1.45,3.4,Math.PI/12),...ring(12,6.4,1.5,3.6),{cx:FC,cy:FC,rx:3.9,ry:3.9,a:0,center:1}],      // Sunflower
+  visibility:[{cx:FC,cy:4.6,rx:2.3,ry:4.2,a:0},{cx:5,cy:6.8,rx:2.1,ry:4.4,a:-1.05},{cx:15,cy:6.8,rx:2.1,ry:4.4,a:1.05},
+              {cx:5.4,cy:11.2,rx:4.2,ry:3,a:.4},{cx:14.6,cy:11.2,rx:4.2,ry:3,a:-.4},{cx:FC,cy:14.6,rx:3.5,ry:3.3,a:0},{cx:FC,cy:10.4,rx:1.3,ry:1.5,a:0,center:1}], // Orchid
+  urgency:(()=>{const out=[];for(let y=-7;y<=7;y+=2.6)for(let x=-8;x<=8;x+=2.8){const xx=x+((Math.round((y+7)/2.6))%2?1.4:0);if(Math.hypot(xx,y*1.05)<=8.2)out.push({cx:FC+xx,cy:FC+y,rx:1.75,ry:1.7,a:0})}return out})(), // Hydrangea
+  community:[...ring(12,6.6,1.45,4.4),...ring(10,4.2,1.35,3.0,.31),...ring(6,2.2,1.1,2.0,.5),{cx:FC,cy:FC,rx:1.3,ry:1.3,a:0,center:1}], // Dahlia
+  none:[...ring(14,5.8,1.3,4.6),{cx:FC,cy:FC,rx:2.7,ry:2.7,a:0,center:1}]                                               // Daisy
+};
+const CALYX=['.......ggg.......','....gggGgggg.....','...ggGGgGGgg.....','.....gdgdg.......'];
+const flowerGrids={};
+function flowerGrid(kind){             // tone per pixel: o edge, d shade, f base, h highlight, c/k center, g/G/d green cup
+  if(flowerGrids[kind])return flowerGrids[kind];
+  const parts=FLOWER_PARTS[kind]||FLOWER_PARTS.none,g=Array.from({length:FG},()=>Array(FG).fill('.'));
+  for(let y=0;y<FG;y++)for(let x=0;x<FG;x++){
+    let tone='.';
+    for(const p of parts){
+      const dx=x-p.cx,dy=y-p.cy,ca=Math.cos(p.a),sa=Math.sin(p.a);
+      const X=(dx*ca+dy*sa)/p.rx,Y=(-dx*sa+dy*ca)/p.ry,r=Math.hypot(X,Y);
+      if(r>1)continue;
+      if(p.center){tone=(x+y)%2?'c':'k';continue}
+      const light=-(dx/p.rx*.55+dy/p.ry*.85);          // light from the upper left
+      tone=r>.84?(light<.15?'o':'d'):light>.42&&r<.72?'h':light<-.38?'d':'f';
     }
-  });
-  return `<g shape-rendering="crispEdges">${out}</g>`;
+    g[y][x]=tone;
+  }
+  for(let y=0;y<FG;y++)for(let x=0;x<FG;x++){          // outer silhouette always gets the dark edge (keeps 3:1 contrast)
+    if(g[y][x]==='.'||g[y][x]==='c'||g[y][x]==='k')continue;
+    if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>(g[y+b]||[])[x+a]===undefined||g[y+b][x+a]==='.'))g[y][x]='o';
+  }
+  const cy=FG-3;                                        // green cup peeking under the flower
+  CALYX.forEach((row,ry)=>[...row].forEach((ch,rx)=>{const x=FC-8+rx,y=cy+ry-1;if(ch!=='.'&&y<FG&&x>=0&&x<FG&&g[y][x]==='.')g[y][x]=ch==='g'?'g':ch==='G'?'G':'q'}));
+  return flowerGrids[kind]=g.map(r=>r.join(''));
+}
+const GREENS={g:'#5f9e3c',G:'#9ccc65',q:'#3d7a2b'};
+let flowerDefs=null;const flowerMade=new Set();
+function head(kind,fill,stroke,outline){
+  const id=`fl-${kind}-${fill.slice(1)}-${stroke.slice(1)}${outline?'-k':''}`;
+  if(!flowerMade.has(id)){
+    if(!flowerDefs){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.setAttribute('aria-hidden','true');svg.style.position='absolute';svg.innerHTML='<defs></defs>';document.body.prepend(svg);flowerDefs=svg.firstChild}
+    const col=outline?{o:stroke,d:mix(fill,stroke,.25),f:fill,h:'#f6f3ee',c:stroke,k:stroke,g:'#d8d2c6',G:'#ebe7df',q:'#b8b2a6'}
+                     :{o:stroke,d:mix(fill,stroke,.42),f:fill,h:lighten(fill,.55),c:'#2b2a27',k:'#4b4136',...GREENS};
+    const grid=flowerGrid(kind),off=-(FG*PX)/2;let out='';
+    grid.forEach((row,y)=>{let x=0;while(x<row.length){const ch=row[x];let w=1;while(x+w<row.length&&row[x+w]===ch)w++;
+      if(col[ch])out+=`<rect x="${(off+x*PX).toFixed(2)}" y="${(off+y*PX).toFixed(2)}" width="${(w*PX+.04).toFixed(2)}" height="${(PX+.04).toFixed(2)}" fill="${col[ch]}"/>`;x+=w}});
+    flowerDefs.insertAdjacentHTML('beforeend',`<g id="${id}" shape-rendering="crispEdges">${out}</g>`);
+    flowerMade.add(id);
+  }
+  return `<use href="#${id}"/>`;
 }
 
 // ---------- Geometry ----------
@@ -589,7 +609,8 @@ function plantSVGh(e){                 // phone: same plant turned sideways (ste
     <g class="sway" style="animation-delay:${sway}s">
       <g class="grow-clip">
         <g fill="var(--stem-green)">${pixCurve(P0,P1,P2,CELL)}${branches.map(b=>pixCurve([b.ax,b.ay],[b.ax+(b.tx-b.ax)*.15,b.ay+(b.ty-b.ay)*.65],[b.tx,b.ty],CELL)).join('')}</g>
-        <g fill="var(--stem-light)">${pixCurve([P0[0],P0[1]-CELL],[P1[0],P1[1]-CELL],[P2[0],P2[1]-CELL],CELL,0,.45)}</g>
+        <g fill="var(--stem-light)">${pixCurve([P0[0],P0[1]-CELL],[P1[0],P1[1]-CELL],[P2[0],P2[1]-CELL],CELL,0,.9)}</g>
+        ${len>=90?[[.12,-.85],[.28,.85]].map(([t,d])=>{const[x,y]=at(t);return leafPix(x,y,d,CELL)}).join(''):''}
       </g>
       ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)})"><g class="bloom" style="--d:${delay(b.tx)}s"><g transform="scale(.75)">${head(e._pull,f.fill,f.stroke)}</g></g></g>`).join('')}
       <g transform="translate(${P2[0].toFixed(1)} ${P2[1].toFixed(1)})"><g class="bloom" style="--d:${(+delay(P2[0])+.05).toFixed(2)}s"><g transform="scale(1.05)">${head(e._pull,f.fill,f.stroke)}</g></g></g>
@@ -621,7 +642,21 @@ function branchPlan(n){                // where each extra flower's branch attac
   return out;
 }
 // Pixel helpers: draw a curve as square "pixels" snapped to a grid (staircase like pixel art).
-const CELL=2.4;
+const CELL=1.8;   // same pixel size as the flowers
+// Shaded pixel leaf growing from (ax,ay) in direction dir: dark edge and vein, light upper half.
+function leafPix(ax,ay,dir,cell){
+  const L=9*cell,Wd=3.5*cell,cx=ax+Math.cos(dir)*L,cy=ay+Math.sin(dir)*L,ca=Math.cos(dir),sa=Math.sin(dir);
+  let out='';
+  for(let gy=Math.floor((cy-L-2)/cell);gy<=Math.ceil((cy+L+2)/cell);gy++)for(let gx=Math.floor((cx-L-2)/cell);gx<=Math.ceil((cx+L+2)/cell);gx++){
+    const x=gx*cell,y=gy*cell,dx=x-cx,dy=y-cy,X=(dx*ca+dy*sa)/L,Y=(-dx*sa+dy*ca)/Wd;
+    const w=1-X*X;if(w<=0||Math.abs(Y)>w**.6)continue;             // pointed at both ends
+    const edge=Math.abs(Y)>w**.6*.72,vein=Math.abs(Y)<.16&&X<.85;
+    const up=(Y<0)===(Math.cos(dir)>=0);                             // side facing the light
+    const c=edge||vein?'#3d7a2b':up&&Math.abs(Y)>.3?'#9ccc65':'#5f9e3c';
+    out+=`<rect x="${(x-cell/2).toFixed(1)}" y="${(y-cell/2).toFixed(1)}" width="${(cell+.04).toFixed(2)}" height="${(cell+.04).toFixed(2)}" fill="${c}"/>`;
+  }
+  return out;
+}
 function pixCurve(P0,P1,P2,cell,from=0,to=1){
   const seen=new Set();let out='';
   const n=Math.ceil(Math.hypot(P2[0]-P0[0],P2[1]-P0[1])/(cell/3))+2;
@@ -664,10 +699,11 @@ function plantSVG(e){
     <g class="sway" style="animation-delay:${sway}s">
       <g class="grow-clip">
         <g fill="var(--stem-green)">${pixCurve(P0,P1,P2,CELL)}${branches.map(b=>pixCurve([b.ax,b.ay],[b.ax+(b.tx-b.ax)*.65,b.ay-(b.ay-b.ty)*.15],[b.tx,b.ty],CELL)).join('')}</g>
-        <g fill="var(--stem-light)">${pixCurve([P0[0]-CELL,P0[1]],[P1[0]-CELL,P1[1]],[P2[0]-CELL,P2[1]],CELL,0,.45)}</g>
+        <g fill="var(--stem-light)">${pixCurve([P0[0]-CELL,P0[1]],[P1[0]-CELL,P1[1]],[P2[0]-CELL,P2[1]],CELL,0,.9)}</g>
+        ${len>=90?[[.13,-Math.PI+.6],[.3,-.6]].map(([t,d])=>{const[x,y]=at(t);return leafPix(x,y,d,CELL)}).join(''):''}
       </g>
       ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)})"><g class="bloom" style="--d:${delay(b.ty)}s"><g transform="scale(.72)">${head(e._pull,f.fill,f.stroke)}</g></g></g>`).join('')}
-      <g transform="translate(${P2[0].toFixed(1)} ${P2[1].toFixed(1)})"><g class="bloom" style="--d:${(+delay(P2[1])+.05).toFixed(2)}s">${head(e._pull,f.fill,f.stroke)}</g></g>
+      <g transform="translate(${P2[0].toFixed(1)} ${P2[1].toFixed(1)})"><g class="bloom" style="--d:${(+delay(P2[1])+.05).toFixed(2)}s"><g transform="scale(1.05)">${head(e._pull,f.fill,f.stroke)}</g></g></g>
     </g>
   </svg>`;
 }
