@@ -429,11 +429,15 @@ function pullKey(p){
 
 // ---------- Flower head shapes (centered at 0,0) ----------
 const pol=(r,a)=>[r*Math.cos(a),r*Math.sin(a)];
-// Flat, slightly translucent petals that multiply where they overlap (reference style).
-// Pass outline=true for the gray legend glyphs.
+// Solid petals with one outline around the whole flower (no see-through overlaps):
+// the shape is drawn twice, first as a slightly wider outline layer, then the fill on top,
+// so only the outer edge shows. Pass outline=true for the gray key glyphs.
 function head(kind,fill,stroke,outline){
-  const st=outline?`fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"`
-    :`fill="${fill}" fill-opacity=".88" stroke="${stroke}" stroke-width="1.25" vector-effect="non-scaling-stroke" stroke-linejoin="round" style="mix-blend-mode:multiply"`;
+  if(outline)return headShapes(kind,`fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"`);
+  return headShapes(kind,`fill="${stroke}" stroke="${stroke}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"`)
+        +headShapes(kind,`fill="${fill}"`)+`<circle r="2" fill="var(--stem)"/>`;
+}
+function headShapes(kind,st){
   let s='';
   if(kind==='curiosity'){
     for(let i=0;i<5;i++){const[x,y]=pol(9,-Math.PI/2+i*2*Math.PI/5);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" ${st}/>`}
@@ -457,7 +461,6 @@ function head(kind,fill,stroke,outline){
   }else{
     s+=`<circle r="7" ${st}/>`;
   }
-  if(!outline)s+=`<circle r="2" fill="var(--stem)"/>`;
   return s;
 }
 
