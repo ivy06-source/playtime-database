@@ -21,6 +21,7 @@
     --selected:#ece4d6;
     --stem:#2b2a27;
     --stem-green:#358a40;   /* stems; passes 3:1 on white and every band */
+    --stem-light:#6fb865;   /* lighter green pixels shading the lower main stem */
     --focus:#1a56db;
     --serif:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
   }
@@ -115,10 +116,22 @@
   .plant[aria-current="true"]{background:var(--selected)}
   .plant.dim svg,.plant.dim .base{opacity:.25}
   /* Growing animation: stems draw upward, then flowers pop open. Added per plant as it scrolls into view. */
-  .plant .stem{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .6s ease-out var(--d,0s)}
-  .plant .bloom{transform:scale(0);transform-box:fill-box;transform-origin:center;transition:transform .4s cubic-bezier(.3,1.5,.6,1) var(--d,0s)}
-  .plant.grown .stem{stroke-dashoffset:0}
+  /* Pixel-art growth (style after the reference): the stem is revealed from its root in
+     discrete steps, flowers pop open in three frames as the stem reaches them, then the
+     plant sways gently. Plants reset when they leave the view and grow again on return. */
+  .plant .grow-clip{clip-path:inset(100% 0 0 0);transition:clip-path .9s steps(9,end)}
+  .plant.grown .grow-clip{clip-path:inset(0 0 0 0)}
+  .prow .grow-clip{clip-path:inset(0 100% 0 0)}
+  .prow.grown .grow-clip{clip-path:inset(0 0 0 0)}
+  .plant .bloom{transform:scale(0);transform-box:fill-box;transform-origin:center;transition:transform .27s steps(3,end) var(--d,0s)}
   .plant.grown .bloom{transform:scale(1)}
+  .plant .ground{opacity:0;transition:opacity .2s steps(2,end) 1s}
+  .plant.grown .ground{opacity:1}
+  .plant .sway{transform-box:fill-box;transform-origin:50% 100%}
+  .prow .sway{transform-origin:0% 50%}
+  .plant.grown .sway{animation:plant-sway 6.5s ease-in-out infinite}
+  @keyframes plant-sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.1deg)}}
+  @media(prefers-reduced-motion:reduce){.plant.grown .sway{animation:none}}
   .plant.dim .plant-name,.plant.dim .plant-time{color:var(--muted)}
   .base{position:relative;z-index:1;width:68px;height:68px;border-radius:50%;border:4px solid var(--line);overflow:hidden;background:#ddd6c9;margin-top:-4px;flex:none;display:flex;align-items:center;justify-content:center;font-size:.72rem;text-align:center;line-height:1.1;color:var(--muted)}
   .base img{width:100%;height:100%;object-fit:cover;display:block}
@@ -447,14 +460,23 @@ const PIXEL_FLOWERS={
 };
 const FLOWER_NAMES={curiosity:'Rose',challenge:'Tulip',gratification:'Sunflower',visibility:'Orchid',urgency:'Hydrangea',community:'Dahlia',none:'Daisy'};
 const PX=2.4;   // size of one pixel in flower units (15 x 2.4 = 36 wide)
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
 const lighten=(hex,a)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-a)+255*a).toString(16).padStart(2,'0')).join('');
 // Pass outline=true for the gray glyphs in the key and on the detail page.
 function head(kind,fill,stroke,outline){
   const grid=PIXEL_FLOWERS[kind]||PIXEL_FLOWERS.none;
-  const col=outline?{o:stroke,f:fill,h:'#f3f0ea',c:stroke}:{o:stroke,f:fill,h:lighten(fill,.5),c:'var(--stem)'};
-  const off=-(grid.length*PX)/2;
+  const col=outline?{o:stroke,f:fill,h:'#f3f0ea',c:stroke,d:fill}:{o:stroke,f:fill,h:lighten(fill,.5),c:'var(--stem)',d:mix(fill,stroke,.45)};
+  const off=-(grid.length*PX)/2,mid=(grid.length-1)/2;
   let out='';
-  grid.forEach((row,y)=>{          // merge runs of the same color into one rect per row
+  // light from the upper left: lower-right petals get a darker tone, with a dithered edge between tones
+  const shaded=grid.map((row,y)=>[...row].map((ch,x)=>{
+    if(ch!=='f')return ch;
+    const d=(x-mid)+(y-mid);
+    if(d>=3||(d===2&&(x+y)%2))return 'd';
+    if(d===-3&&(x+y)%2)return 'h';
+    return ch;
+  }).join(''));
+  shaded.forEach((row,y)=>{          // merge runs of the same color into one rect per row
     let x=0;
     while(x<row.length){
       const ch=row[x];let w=1;
@@ -552,20 +574,26 @@ const HW=280,HSTEP=26;   // viewBox width for one phone row; 10 x 26 = 260 leave
 // Same encoding as plantSVG, rotated: stems start at the photo and grow right.
 function plantSVGh(e){                 // phone: same plant turned sideways (stem grows right)
   const n=peopleCount(e.row),HH=n>1?100:72;
-  const score=scoreOf(e.row),len=score?score*HSTEP:16,cy=HH/2,f=FEELINGS[e._feel],rnd=rndFor(e.row);
+  const score=scoreOf(e.row),len=score?score*HSTEP:16,cy=snap(HH/2),f=FEELINGS[e._feel],rnd=rndFor(e.row);
   const lean=((+e.row*37)%11)-5;
-  const P0=[0,cy],P1=[len*.5,cy-lean*.3],P2=[len,cy+lean];
+  const P0=[0,cy],P1=[len*.5,cy-lean*.3],P2=[snap(len),snap(cy+lean)];
   const at=t=>[0,1].map(k=>(1-t)*(1-t)*P0[k]+2*(1-t)*t*P1[k]+t*t*P2[k]);
   const branches=branchPlan(n).map((b,i)=>{
     const[ax,ay]=at(b.t);
-    return{ax,ay,tx:ax+(9+9*rnd(i+40)),ty:ay+b.side*(18+10*rnd(i))};
+    return{ax,ay,tx:snap(ax+(9+9*rnd(i+40))),ty:snap(ay+b.side*(18+10*rnd(i)))};
   });
-  const bpath=b=>`M${b.ax.toFixed(1)},${b.ay.toFixed(1)} Q${(b.ax+(b.tx-b.ax)*.15).toFixed(1)},${(b.ay+(b.ty-b.ay)*.65).toFixed(1)} ${b.tx.toFixed(1)},${b.ty.toFixed(1)}`;
-  return `<svg class="hsvg" viewBox="0 0 ${HW} ${HH}" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false" overflow="visible">
-    <path class="stem" pathLength="1" d="M${P0} Q${P1.map(v=>v.toFixed(1))} ${P2}" fill="none" stroke="var(--stem-green)" stroke-width="2.6" stroke-linecap="round"/>
-    ${branches.map((b,i)=>`<path class="stem" pathLength="1" style="--d:${(.3+b.t*.45).toFixed(2)}s" d="${bpath(b)}" fill="none" stroke="var(--stem-green)" stroke-width="1.9" stroke-linecap="round"/>`).join('')}
-    ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)})"><g class="bloom" style="--d:${(.55+b.t*.45).toFixed(2)}s"><g transform="scale(.75)">${head(e._pull,f.fill,f.stroke)}</g></g></g>`).join('')}
-    <g transform="translate(${P2[0]} ${P2[1]})"><g class="bloom" style="--d:.7s"><g transform="scale(1.1)">${head(e._pull,f.fill,f.stroke)}</g></g></g>
+  const delay=x=>(x/HW*GROW_S).toFixed(2);
+  const sway=(-(rnd(7)*6.5)).toFixed(2);
+  return `<svg class="hsvg" viewBox="0 0 ${HW} ${HH}" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false" overflow="visible" shape-rendering="crispEdges">
+    <g class="ground">${fallen(e,0,cy,true)}</g>
+    <g class="sway" style="animation-delay:${sway}s">
+      <g class="grow-clip">
+        <g fill="var(--stem-green)">${pixCurve(P0,P1,P2,CELL)}${branches.map(b=>pixCurve([b.ax,b.ay],[b.ax+(b.tx-b.ax)*.15,b.ay+(b.ty-b.ay)*.65],[b.tx,b.ty],CELL)).join('')}</g>
+        <g fill="var(--stem-light)">${pixCurve([P0[0],P0[1]-CELL],[P1[0],P1[1]-CELL],[P2[0],P2[1]-CELL],CELL,0,.45)}</g>
+      </g>
+      ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)})"><g class="bloom" style="--d:${delay(b.tx)}s"><g transform="scale(.75)">${head(e._pull,f.fill,f.stroke)}</g></g></g>`).join('')}
+      <g transform="translate(${P2[0].toFixed(1)} ${P2[1].toFixed(1)})"><g class="bloom" style="--d:${(+delay(P2[0])+.05).toFixed(2)}s"><g transform="scale(1.05)">${head(e._pull,f.fill,f.stroke)}</g></g></g>
+    </g>
   </svg>`;
 }
 function renderPhoneScale(){
@@ -592,22 +620,55 @@ function branchPlan(n){                // where each extra flower's branch attac
   }
   return out;
 }
+// Pixel helpers: draw a curve as square "pixels" snapped to a grid (staircase like pixel art).
+const CELL=2.4;
+function pixCurve(P0,P1,P2,cell,from=0,to=1){
+  const seen=new Set();let out='';
+  const n=Math.ceil(Math.hypot(P2[0]-P0[0],P2[1]-P0[1])/(cell/3))+2;
+  for(let i=0;i<=n;i++){
+    const t=from+(to-from)*i/n,x=(1-t)*(1-t)*P0[0]+2*(1-t)*t*P1[0]+t*t*P2[0],y=(1-t)*(1-t)*P0[1]+2*(1-t)*t*P1[1]+t*t*P2[1];
+    const gx=Math.round(x/cell),gy=Math.round(y/cell),k=gx+','+gy;
+    if(seen.has(k))continue;seen.add(k);
+    out+=`<rect x="${(gx*cell-cell/2).toFixed(1)}" y="${(gy*cell-cell/2).toFixed(1)}" width="${(cell+.05).toFixed(2)}" height="${(cell+.05).toFixed(2)}"/>`;
+  }
+  return out;
+}
+const snap=v=>Math.round(v/CELL)*CELL;
+// A few fallen petals in the feeling color on the ground around the stem (like the reference's scatter)
+function fallen(e,cx,cy,horizontal){
+  const rnd=rndFor(e.row),f=FEELINGS[e._feel];let out='';
+  for(let i=0;i<4;i++){
+    const off=(i%2?1:-1)*(3+Math.floor(rnd(i+90)*5))*CELL;
+    const x=horizontal?snap(cx+(1+i)*CELL):snap(cx+off),y=horizontal?snap(cy+off):snap(cy-CELL*(rnd(i+70)<.5?0:1));
+    out+=`<rect x="${(x-CELL/2).toFixed(1)}" y="${(y-CELL/2).toFixed(1)}" width="${CELL}" height="${CELL}" fill="${i%2?f.fill:mix(f.fill,f.stroke,.45)}"/>`;
+  }
+  return out;
+}
+// Growth timing: the stem is revealed from its root in pixel steps; each flower pops open
+// when the reveal reaches it (delay = how far along the reveal it sits).
+const GROW_S=.9;
 function plantSVG(e){
-  const score=scoreOf(e.row),len=stemLen(score),cx=W/2,f=FEELINGS[e._feel],n=peopleCount(e.row),rnd=rndFor(e.row);
+  const score=scoreOf(e.row),len=stemLen(score),cx=snap(W/2),f=FEELINGS[e._feel],n=peopleCount(e.row),rnd=rndFor(e.row);
   const lean=((+e.row*37)%17)-8;
-  const P0=[cx,H],P1=[cx-lean*.3,H-len*.5],P2=[cx+lean,H-len];
+  const P0=[cx,H],P1=[cx-lean*.3,H-len*.5],P2=[snap(cx+lean),snap(H-len)];
   const at=t=>[0,1].map(k=>(1-t)*(1-t)*P0[k]+2*(1-t)*t*P1[k]+t*t*P2[k]);
   const branches=branchPlan(n).map((b,i)=>{
     const[ax,ay]=at(b.t);
-    const tx=Math.min(W-14,Math.max(14,ax+b.side*(16+12*rnd(i)))),ty=ay-(10+10*rnd(i+40));
+    const tx=snap(Math.min(W-14,Math.max(14,ax+b.side*(16+12*rnd(i))))),ty=snap(ay-(10+10*rnd(i+40)));
     return{ax,ay,tx,ty};
   });
-  const bpath=b=>`M${b.ax.toFixed(1)},${b.ay.toFixed(1)} Q${(b.ax+(b.tx-b.ax)*.65).toFixed(1)},${(b.ay-(b.ay-b.ty)*.15).toFixed(1)} ${b.tx.toFixed(1)},${b.ty.toFixed(1)}`;
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
-    <path class="stem" pathLength="1" d="M${P0} Q${P1.map(v=>v.toFixed(1))} ${P2}" fill="none" stroke="var(--stem-green)" stroke-width="2.6" stroke-linecap="round"/>
-    ${branches.map((b,i)=>`<path class="stem" pathLength="1" style="--d:${(.3+b.t*.45).toFixed(2)}s" d="${bpath(b)}" fill="none" stroke="var(--stem-green)" stroke-width="1.9" stroke-linecap="round"/>`).join('')}
-    ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)})"><g class="bloom" style="--d:${(.55+b.t*.45).toFixed(2)}s"><g transform="scale(.72)">${head(e._pull,f.fill,f.stroke)}</g></g></g>`).join('')}
-    <g transform="translate(${P2[0]} ${P2[1]})"><g class="bloom" style="--d:.7s"><g transform="scale(1.05)">${head(e._pull,f.fill,f.stroke)}</g></g></g>
+  const delay=y=>((H-y)/H*GROW_S).toFixed(2);
+  const sway=(-(rnd(7)*6.5)).toFixed(2);
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+    <g class="ground">${fallen(e,cx,H-CELL/2,false)}</g>
+    <g class="sway" style="animation-delay:${sway}s">
+      <g class="grow-clip">
+        <g fill="var(--stem-green)">${pixCurve(P0,P1,P2,CELL)}${branches.map(b=>pixCurve([b.ax,b.ay],[b.ax+(b.tx-b.ax)*.65,b.ay-(b.ay-b.ty)*.15],[b.tx,b.ty],CELL)).join('')}</g>
+        <g fill="var(--stem-light)">${pixCurve([P0[0]-CELL,P0[1]],[P1[0]-CELL,P1[1]],[P2[0]-CELL,P2[1]],CELL,0,.45)}</g>
+      </g>
+      ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)})"><g class="bloom" style="--d:${delay(b.ty)}s"><g transform="scale(.72)">${head(e._pull,f.fill,f.stroke)}</g></g></g>`).join('')}
+      <g transform="translate(${P2[0].toFixed(1)} ${P2[1].toFixed(1)})"><g class="bloom" style="--d:${(+delay(P2[1])+.05).toFixed(2)}s">${head(e._pull,f.fill,f.stroke)}</g></g>
+    </g>
   </svg>`;
 }
 
