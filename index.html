@@ -188,25 +188,24 @@
     .garden-scroll{display:block;overflow:visible;padding-bottom:0;border-bottom:0}
     .axis-y,.axis-x-ends,.axis-x-title{display:none}
     .garden-inner{width:100%}
-    .plants{display:flex;flex-direction:column;gap:20px;padding:0}
+    .plants{display:flex;flex-direction:column;gap:0;padding:0}
     .group{display:flex;flex-direction:column}
-    .group-plants{flex-direction:column;gap:8px;padding:10px}
+    .group-plants{flex-direction:column;gap:8px;padding:6px 10px 10px}
     .group-label{order:-1;margin:0 0 6px;font-size:1.125rem}
-    .prow{background:var(--paper)}
     .group-range{display:block;font-size:1rem}
-    .plant.prow{width:auto;display:grid;grid-template-columns:60px 1fr;align-items:center;padding:10px 10px 12px;border:1px solid var(--line);border-radius:12px}
-    .prow .base{width:60px;height:60px;margin:0}
-    .prow .hsvg{display:block;width:100%;height:auto}
-    .prow .ptext{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:8px}
-    .prow .plant-name{display:block;-webkit-line-clamp:unset;max-width:none;text-align:left;margin:0;font-size:1rem}
-    .prow .plant-time{text-align:left;display:block}
-    .row-chev{font-size:1.75rem;line-height:1;color:var(--ink);flex:none}
+    /* One row per moment: name + time | photo | stems growing right */
+    .plant.prow{width:auto;display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1.9fr);align-items:center;padding:6px 0;border-radius:10px}
+    .prow .ptext{grid-column:1;grid-row:1;text-align:right;padding-right:10px;overflow-wrap:anywhere}
+    .prow .base{grid-column:2;grid-row:1;width:56px;height:56px;margin:0}
+    .prow .hsvg{grid-column:3;grid-row:1;display:block;width:100%;height:auto}
+    .prow .plant-name{display:block;-webkit-line-clamp:unset;max-width:none;text-align:right;margin:0;font-size:1rem}
+    .prow .plant-time{text-align:right;display:block}
 
     /* Scale above the rows: time runs down, rewarding runs right */
-    .phone-scale{display:grid;grid-template-columns:60px 1fr;padding:0 11px;margin:4px 0 6px;font-weight:700}
-    .ps-time{grid-row:1/3;align-self:end;font-size:1rem;line-height:1.2}
-    .ps-title{font-size:1rem;text-align:right}
-    .ps-ticks{position:relative;height:24px;color:var(--muted);font-weight:500}
+    .phone-scale{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1.9fr);padding:0 10px;margin:4px 0 6px;font-weight:700}
+    .ps-time{grid-column:1;grid-row:1/3;align-self:end;font-size:1rem;line-height:1.2;text-align:right;padding-right:10px}
+    .ps-title{grid-column:3;font-size:1rem;text-align:right}
+    .ps-ticks{grid-column:3;position:relative;height:24px;color:var(--muted);font-weight:500}
     .ps-ticks span{position:absolute;transform:translateX(-50%);font-size:1rem;line-height:24px}
     .phone-axis{margin:0 0 8px 2px;font-size:1rem;color:var(--muted);font-weight:600}
     .phone-axis.end{margin:8px 0 0 2px}
@@ -549,10 +548,11 @@ const orNR=v=>v||'Not recorded';
 // ---------- Phone: the garden turned sideways ----------
 const phoneMQ=window.matchMedia('(max-width:640px)');
 const isPhone=()=>phoneMQ.matches;
-const HW=280,HH=84,HSTEP=26;   // viewBox for one phone row; 10 x 26 = 260 leaves room for the flower
+const HW=280,HSTEP=26;   // viewBox width for one phone row; 10 x 26 = 260 leaves room for the flower
 // Same encoding as plantSVG, rotated: stems start at the photo and grow right.
 function plantSVGh(e){
-  const score=scoreOf(e.row),len=score?score*HSTEP:16,cy=HH/2,f=FEELINGS[e._feel],n=peopleCount(e.row);
+  const n=peopleCount(e.row),HH=Math.max(80,22*n+30);   // more people = taller fan of stems
+  const score=scoreOf(e.row),len=score?score*HSTEP:16,cy=HH/2,f=FEELINGS[e._feel];
   const rnd=k=>{const x=Math.sin(+e.row*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};
   const lean=((+e.row*37)%13)-6;
   const stems=[{tx:len,ty:cy+lean,main:true}];
@@ -564,7 +564,7 @@ function plantSVGh(e){
   const order=[...stems.slice(1),stems[0]];
   return `<svg class="hsvg" viewBox="0 0 ${HW} ${HH}" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false" overflow="visible">
     ${order.map(s=>`<path d="${curve(s)}" fill="none" stroke="var(--stem)" stroke-width="${s.main?1.6:1.2}" stroke-linecap="round"/>`).join('')}
-    ${order.map(s=>`<g transform="translate(${s.tx.toFixed(1)} ${s.ty.toFixed(1)}) scale(${s.main?.95:.68})">${head(e._pull,f.fill,f.stroke)}</g>`).join('')}
+    ${order.map(s=>`<g transform="translate(${s.tx.toFixed(1)} ${s.ty.toFixed(1)}) scale(${s.main?1.25:.9})">${head(e._pull,f.fill,f.stroke)}</g>`).join('')}
   </svg>`;
 }
 function renderPhoneScale(){
@@ -622,8 +622,8 @@ function renderGarden(){
     const dim=feelingFocus&&e._feel!==feelingFocus?' dim':'';
     const cur=openRow===e.row?' aria-current="true"':'';
     if(isPhone())return `<li${vis.has(e.row)?'':' hidden'}><a class="plant prow${dim}" href="#moment-${e.row}" data-row="${e.row}" aria-label="${esc(label)}"${cur}>
-      <span class="base" style="border-color:${f.fill}">${base}</span>${plantSVGh(e)}
-      <span class="ptext"><span><span class="plant-name">${esc(nameOf(e))}</span><span class="plant-time">${esc(subLabel(e))}${score?` · ${score}/10`:''}</span></span><span class="row-chev" aria-hidden="true">›</span></span></a></li>`;
+      <span class="ptext"><span class="plant-name">${esc(nameOf(e))}</span><span class="plant-time">${esc(subLabel(e))}</span></span>
+      <span class="base" style="border-color:${f.fill}">${base}</span>${plantSVGh(e)}</a></li>`;
     return `<li${vis.has(e.row)?'':' hidden'}><a class="plant${dim}" href="#moment-${e.row}" data-row="${e.row}" aria-label="${esc(label)}"${cur}>
       ${plantSVG(e)}<span class="base" style="border-color:${f.fill}">${base}</span>
       <span class="plant-name">${esc(nameOf(e))}</span>
