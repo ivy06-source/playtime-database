@@ -20,7 +20,6 @@
     --card:#fffdf9;
     --selected:#ece4d6;
     --stem:#2b2a27;
-    --leaf-fill:#a9b3a6;      /* muted sage teardrop leaves */
     --ring:#e4ded3;
     --focus:#1a56db;
     --serif:"IBM Plex Serif",Georgia,serif;
@@ -72,9 +71,6 @@
   .dot{width:18px;height:18px;border-radius:50%;border:2px solid;flex:none}
   .count{color:var(--muted)}
   .key-note{font-size:.85rem;color:var(--muted);margin:4px 0 0;max-width:30ch}
-  .reward-scale{display:flex;align-items:flex-end;gap:6px}
-  .reward-scale figure{margin:0;display:flex;flex-direction:column;align-items:center;font-size:.85rem}
-  .reward-ends{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
 
   /* Garden */
   .garden-section{margin-top:12px}
@@ -135,7 +131,7 @@
   .scores label{position:relative}
   .scores input{position:absolute;opacity:0;width:1px;height:1px}
   .scores span{display:flex;flex-direction:column;align-items:center;justify-content:center;width:50px;height:56px;border:2px solid var(--line);border-radius:8px;font-weight:700;cursor:pointer;font-size:.95rem}
-  .scores input:checked + span{border-color:var(--ink);background:var(--leaf-fill)}
+  .scores input:checked + span{border-color:var(--ink);background:var(--ink);color:#fff}
   .scores input:focus-visible + span{outline:3px solid var(--focus);outline-offset:2px}
   .rate textarea{width:100%;min-height:88px;font:inherit;font-size:1rem;padding:8px;border:2px solid var(--line);border-radius:6px;margin-top:4px}
   .rate-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
@@ -183,12 +179,6 @@
       <section class="key" aria-labelledby="k-pull">
         <h2 id="k-pull">Flower shape: pull</h2>
         <ul id="pull-key"></ul>
-      </section>
-      <section class="key" aria-labelledby="k-reward">
-        <h2 id="k-reward">How rewarding</h2>
-        <div class="reward-scale" id="reward-key"></div>
-        <div class="reward-ends"><span>low</span><span>high</span></div>
-        <p class="key-note">Plant height and number of leaves show the 1–5 rating. A short sprout means not yet rated. Open a moment to rate it.</p>
       </section>
     </div>
 
@@ -298,9 +288,6 @@ function head(kind,fill,stroke,outline){
   if(!outline)s+=`<circle r="2" fill="var(--stem)"/>`;
   return s;
 }
-// Teardrop leaf: point at (x,y) on the stem, rounded end outward, rotated by deg (0 = straight up).
-const leaf=(x,y,deg)=>`<path d="M0 0 C3 -3 9 -10 9 -16 A9 9 0 0 0 -9 -16 C-9 -10 -3 -3 0 0 Z" transform="translate(${x} ${y}) rotate(${deg})" fill="var(--leaf-fill)" fill-opacity=".85"/>`;
-const leafIcon=(w,h)=>`<svg width="${w}" height="${h}" viewBox="-12 -27 24 28" aria-hidden="true" focusable="false">${leaf(0,0,0)}</svg>`;
 
 // ---------- Geometry ----------
 const H=360, STEP=64, W=92, SPROUT=30;
@@ -344,18 +331,11 @@ function plantSVG(e){
   // Gentle, repeatable lean per entry so stems curve like the reference.
   const lean=score?((+e.row*37)%25)-12:((+e.row*37)%7)-3;
   const P0=[cx,H],P1=[cx-lean*.4,H-len*.55],P2=[cx+lean,H-len];
-  const at=t=>[0,1].map(k=>(1-t)*(1-t)*P0[k]+2*(1-t)*t*P1[k]+t*t*P2[k]);
-  let leaves='';
-  for(let i=0;i<score;i++){
-    const[x,y]=at((i+1)/(score+1.4)),side=i%2?1:-1;
-    leaves+=leaf(x.toFixed(1),y.toFixed(1),side*58);
-  }
   const[tx,ty]=P2;
   const rings=score?[22,30,38].map(r=>`<circle cx="${tx}" cy="${ty}" r="${r}" fill="none" stroke="var(--ring)" stroke-width="1"/>`).join(''):'';
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
     ${rings}
     <path d="M${P0} Q${P1} ${P2}" fill="none" stroke="var(--stem)" stroke-width="1.6" stroke-linecap="round"/>
-    ${leaves}
     <g transform="translate(${tx} ${ty}) scale(1.2)">${head(e._pull,f.fill,f.stroke)}</g>
   </svg>`;
 }
@@ -396,7 +376,6 @@ function renderKeys(){
   const order=Object.keys(PULLS).filter(k=>pulls.includes(k));
   $('pull-key').innerHTML=order.map(k=>`<li><svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true">${head(k,'#e2ddd3','#3a3833',true)}</svg>${esc(PULLS[k])}</li>`).join('');
   $('chips').innerHTML=FILTERS.map(([k,l])=>`<li><button type="button" class="chip" data-pull="${k}" aria-pressed="${pullFilter===k}">${l}</button></li>`).join('');
-  $('reward-key').innerHTML=[1,2,3,4,5].map(n=>`<figure>${leafIcon(18,21)}<figcaption>${n}</figcaption></figure>`).join('');
 }
 
 function announce(msg){$('status').textContent=msg}
@@ -432,7 +411,7 @@ function renderDetail(e){
         <fieldset>
           <legend>How rewarding was this moment?</legend>
           <p class="hint">1 = low, 5 = high</p>
-          <div class="scores">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="score" value="${n}"${r.score===n?' checked':''}><span>${leafIcon(14,16)}${n}</span></label>`).join('')}</div>
+          <div class="scores">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="score" value="${n}"${r.score===n?' checked':''}><span>${n}</span></label>`).join('')}</div>
         </fieldset>
         <label class="lbl" for="rate-text" style="display:block;margin-top:12px">What made it rewarding?</label>
         <textarea id="rate-text" name="text">${esc(r.text||'')}</textarea>
@@ -518,7 +497,7 @@ fetch('data/play-time-database.csv')
     // Order by time of day, 12 AM → 11:59 PM; entries with no time go last.
     entries.sort((a,b)=>(a._min??1e9)-(b._min??1e9)||a.date.localeCompare(b.date)||a.row-b.row);
     entries.forEach(e=>byRow[e.row]=e);
-    $('garden-hint').textContent=`${entries.length} moments, ordered by time of day from 12 AM to 11:59 PM. Scroll sideways to see them all. Tap a plant to open it.`;
+    $('garden-hint').textContent=`${entries.length} moments, ordered by time of day from 12 AM to 11:59 PM. Taller plants were rated more rewarding; short sprouts aren't rated yet. Scroll sideways to see them all, and tap a plant to open or rate it.`;
     renderKeys();renderGrid();route();
   })
   .catch(err=>{
