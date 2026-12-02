@@ -84,7 +84,6 @@
   .axis-y .axis-title{position:absolute;left:0;top:50%;transform:translate(-30%,-50%) rotate(-90deg);font-size:1.1rem;font-weight:700;white-space:nowrap}
   .axis-y .tick{position:absolute;right:6px;font-size:.85rem;color:var(--muted);transform:translateY(-50%)}
   .garden-inner{position:relative;flex:none}
-  .grid{position:absolute;left:0;right:0;border-top:1px dashed #d6cfc2;pointer-events:none}
   .baseline{position:absolute;left:0;right:0;border-top:1.5px solid var(--ink);pointer-events:none}
   .plants{display:flex;list-style:none;margin:0;padding:0 8px;position:relative}
   .plants li[hidden]{display:none}
@@ -383,7 +382,6 @@ function renderGrid(){
   axis.querySelectorAll('.tick').forEach(n=>n.remove());
   for(let lv=1;lv<=5;lv++){
     const y=H-lv*STEP;
-    const g=document.createElement('div');g.className='grid';g.style.top=y+'px';inner.prepend(g);
     const t=document.createElement('span');t.className='tick';t.style.top=y+'px';t.textContent=lv;axis.append(t);
   }
   const b=document.createElement('div');b.className='baseline';b.style.top=(H+28)+'px';inner.prepend(b);
