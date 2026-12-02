@@ -7,7 +7,7 @@
 <meta name="description" content="An archive of 41 observations of play at Northeastern University, grown as a garden ordered by time of day.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme:light;
@@ -21,11 +21,11 @@
     --selected:#ece4d6;
     --stem:#2b2a27;
     --focus:#1a56db;
-    --serif:"IBM Plex Serif",Georgia,serif;
+    --serif:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.55}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.55}
   a{color:inherit}
   :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -142,6 +142,57 @@
   details.notes h3{font-size:1rem;margin:12px 0 2px}
   details.notes p{margin:0;white-space:pre-line}
 
+  /* Phone-only pieces are hidden on larger screens */
+  .phone-only{display:none}
+
+  /* ================= PHONE (about 375px wide) =================
+     The garden turns 90 degrees: time runs top to bottom, each moment is one
+     full-width row, and stems grow to the right (longer = more rewarding).
+     Only one direction of scrolling: down. */
+  @media(max-width:640px){
+    .phone-only{display:block}
+    span.phone-only{display:inline}
+    span.desk-only{display:none}
+
+    /* Type: body text 16px+, smaller gap between headings and body */
+    h1{font-size:1.75rem;margin-bottom:8px}
+    .tagline{font-size:1.125rem;line-height:3;word-spacing:.15em}
+    .word-btn{line-height:1.2;padding:12px 0;margin:-12px 0}   /* 45px tall; 54px lines keep 8px+ between rows of words */
+    .definition{font-size:1rem}
+    .filters h2,.key h2{font-size:1rem}
+    .key-btn{font-size:1rem;margin-bottom:8px}
+    .key-note,.count,.garden-hint,.plant-time,.media-note,.quote figcaption,.base{font-size:1rem}
+    .key-note{max-width:none}
+    .detail-body h2{font-size:1.375rem;font-weight:700}
+    .pop-head h2{font-size:1.25rem}
+
+    /* Tappable things look tappable: chevrons on the open/close rows */
+    .def-drop summary::after,details.notes summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg) translate(-2px,-2px);margin-left:12px;flex:none}
+    .def-drop[open] summary::after,details.notes[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+
+    /* Garden: no sideways scrolling, no inner scroll bar */
+    .garden-scroll{display:block;overflow:visible;padding-bottom:0;border-bottom:0}
+    .axis-y,.axis-x-ends,.axis-x-title{display:none}
+    .garden-inner{width:100%}
+    .plants{flex-direction:column;gap:8px;padding:0}
+    .plant.prow{width:auto;display:grid;grid-template-columns:60px 1fr;align-items:center;padding:10px 10px 12px;border:1px solid var(--line);border-radius:12px}
+    .prow .base{width:60px;height:60px;margin:0}
+    .prow .hsvg{display:block;width:100%;height:auto}
+    .prow .ptext{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:8px}
+    .prow .plant-name{display:block;-webkit-line-clamp:unset;max-width:none;text-align:left;margin:0;font-size:1rem}
+    .prow .plant-time{text-align:left;display:block}
+    .row-chev{font-size:1.75rem;line-height:1;color:var(--ink);flex:none}
+
+    /* Scale above the rows: time runs down, rewarding runs right */
+    .phone-scale{display:grid;grid-template-columns:60px 1fr;padding:0 11px;margin:4px 0 6px;font-weight:700}
+    .ps-time{grid-row:1/3;align-self:end;font-size:1rem;line-height:1.2}
+    .ps-title{font-size:1rem;text-align:right}
+    .ps-ticks{position:relative;height:24px;color:var(--muted);font-weight:500}
+    .ps-ticks span{position:absolute;transform:translateX(-50%);font-size:1rem;line-height:24px}
+    .phone-axis{margin:0 0 8px 2px;font-size:1rem;color:var(--muted);font-weight:600}
+    .phone-axis.end{margin:8px 0 0 2px}
+  }
+
   @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -184,7 +235,7 @@
       </section>
       <section class="key" aria-labelledby="k-stems">
         <h2 id="k-stems">Stems: people playing</h2>
-        <p class="key-note">Each stem with a flower is one person playing. Groups described without a number show 8 stems. The tallest stem shows how rewarding the moment was.</p>
+        <p class="key-note">Each stem with a flower is one person playing. Groups described without a number show 8 stems. <span class="desk-only">The tallest stem shows how rewarding the moment was.</span><span class="phone-only">The longest stem shows how rewarding the moment was.</span></p>
       </section>
     </div>
     </details>
@@ -298,7 +349,14 @@
       <div class="garden-scroll" id="garden-scroll" role="region" aria-label="Garden, scrolls sideways" tabindex="0">
         <div class="axis-y" id="axis-y" aria-hidden="true"><span class="axis-title">Rewarding</span></div>
         <div class="garden-inner" id="garden-inner">
+          <div class="phone-scale phone-only" aria-hidden="true">
+            <span class="ps-time" id="ps-time">Time of day ↓</span>
+            <span class="ps-title">Rewarding →</span>
+            <div class="ps-ticks" id="ps-ticks"></div>
+          </div>
+          <p class="phone-axis phone-only" id="phone-axis-start" aria-hidden="true">12 AM</p>
           <ol class="plants" id="plants"></ol>
+          <p class="phone-axis end phone-only" id="phone-axis-end" aria-hidden="true">11:59 PM</p>
           <div class="axis-x-ends" aria-hidden="true"><span id="axis-start">12 AM</span><span id="axis-end">11:59 PM</span></div>
         </div>
       </div>
@@ -469,6 +527,31 @@ const peopleCount=row=>{const m=/^(?:About )?(\d+)/.exec(PEOPLE[row]||'');return
 const nameOf=e=>e.activity||NAMES[e.row]||'Untitled moment';
 const orNR=v=>v||'Not recorded';
 
+// ---------- Phone: the garden turned sideways ----------
+const phoneMQ=window.matchMedia('(max-width:640px)');
+const isPhone=()=>phoneMQ.matches;
+const HW=280,HH=84,HSTEP=26;   // viewBox for one phone row; 10 x 26 = 260 leaves room for the flower
+// Same encoding as plantSVG, rotated: stems start at the photo and grow right.
+function plantSVGh(e){
+  const score=scoreOf(e.row),len=score?score*HSTEP:16,cy=HH/2,f=FEELINGS[e._feel],n=peopleCount(e.row);
+  const rnd=k=>{const x=Math.sin(+e.row*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};
+  const lean=((+e.row*37)%13)-6;
+  const stems=[{tx:len,ty:cy+lean,main:true}];
+  for(let i=1;i<n;i++){
+    const side=i%2?-1:1,spread=Math.ceil(i/2)/Math.ceil((n-1)/2||1);
+    stems.push({tx:len*(.42+.42*rnd(i+50)),ty:cy+side*(8+spread*(cy-20))+(rnd(i)-.5)*6});
+  }
+  const curve=s=>`M0,${cy} Q${(s.tx*.55).toFixed(1)},${(cy+(s.ty-cy)*.15).toFixed(1)} ${s.tx.toFixed(1)},${s.ty.toFixed(1)}`;
+  const order=[...stems.slice(1),stems[0]];
+  return `<svg class="hsvg" viewBox="0 0 ${HW} ${HH}" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false" overflow="visible">
+    ${order.map(s=>`<path d="${curve(s)}" fill="none" stroke="var(--stem)" stroke-width="${s.main?1.6:1.2}" stroke-linecap="round"/>`).join('')}
+    ${order.map(s=>`<g transform="translate(${s.tx.toFixed(1)} ${s.ty.toFixed(1)}) scale(${s.main?.95:.68})">${head(e._pull,f.fill,f.stroke)}</g>`).join('')}
+  </svg>`;
+}
+function renderPhoneScale(){
+  $('ps-ticks').innerHTML=[1,2,3,4,5,6,7,8,9,10].map(k=>`<span style="left:${(k*HSTEP/HW*100).toFixed(2)}%">${k}</span>`).join('');
+}
+
 // ---------- State ----------
 let entries=[],byRow={},pullFilter='all',sortMode='time',feelingFocus=null,openRow=null;
 const $=id=>document.getElementById(id);
@@ -505,6 +588,9 @@ function renderGarden(){
     const base=e.photo?`<img src="${esc(e.photo)}" alt="" loading="lazy" decoding="async">`:'No photo';
     const dim=feelingFocus&&e._feel!==feelingFocus?' dim':'';
     const cur=openRow===e.row?' aria-current="true"':'';
+    if(isPhone())return `<li${vis.has(e.row)?'':' hidden'}><a class="plant prow${dim}" href="#moment-${e.row}" data-row="${e.row}" aria-label="${esc(label)}"${cur}>
+      <span class="base" style="border-color:${f.fill}">${base}</span>${plantSVGh(e)}
+      <span class="ptext"><span><span class="plant-name">${esc(nameOf(e))}</span><span class="plant-time">${esc(subLabel(e))}${score?` · ${score}/10`:''}</span></span><span class="row-chev" aria-hidden="true">›</span></span></a></li>`;
     return `<li${vis.has(e.row)?'':' hidden'}><a class="plant${dim}" href="#moment-${e.row}" data-row="${e.row}" aria-label="${esc(label)}"${cur}>
       ${plantSVG(e)}<span class="base" style="border-color:${f.fill}">${base}</span>
       <span class="plant-name">${esc(nameOf(e))}</span>
@@ -605,12 +691,19 @@ function sortEntries(){
 function renderArrangement(){
   const dated=entries.filter(e=>e.date).map(e=>e.date).sort();
   const first=shortDate(dated[0]),last=shortDate(dated[dated.length-1]);
+  const ph=isPhone();
+  const tail=ph?'Longer stems were more rewarding (rated 1–10). Scroll down to see them all, and tap a row to open it.'
+              :'Taller plants were more rewarding (rated 1–10). Scroll sideways to see them all, and tap a plant to open it.';
+  $('garden-scroll').setAttribute('aria-label',ph?'Garden, one row per moment':'Garden, scrolls sideways');
+  $('ps-time').textContent=sortMode==='date'?'Date ↓':'Time of day ↓';
+  $('phone-axis-start').textContent=sortMode==='date'?first:'12 AM';
+  $('phone-axis-end').textContent=sortMode==='date'?last:'11:59 PM';
   if(sortMode==='date'){
     $('axis-start').textContent=first;$('axis-end').textContent=last;$('axis-title').textContent='Date →';
-    $('garden-hint').textContent=`${entries.length} moments, ordered by date from ${first} to ${last}. Taller plants were more rewarding (rated 1–10). Scroll sideways to see them all, and tap a plant to open it.`;
+    $('garden-hint').textContent=`${entries.length} moments, ordered by date from ${first} to ${last}. ${tail}`;
   }else{
     $('axis-start').textContent='12 AM';$('axis-end').textContent='11:59 PM';$('axis-title').textContent='Time of day →';
-    $('garden-hint').textContent=`${entries.length} moments, ordered by time of day from 12 AM to 11:59 PM. Taller plants were more rewarding (rated 1–10). Scroll sideways to see them all, and tap a plant to open it.`;
+    $('garden-hint').textContent=`${entries.length} moments, ordered by time of day from 12 AM to 11:59 PM. ${tail}`;
   }
   document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===sortMode));
 }
@@ -654,6 +747,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&openRow&&!anyPopOpen())location.hash='#garden'});
 window.addEventListener('hashchange',route);
+phoneMQ.addEventListener('change',()=>{if(!entries.length)return;renderArrangement();renderGarden()});
 
 
 // ---------- Load ----------
@@ -664,7 +758,7 @@ fetch('data/play-time-database.csv')
     sortEntries();
     entries.forEach(e=>byRow[e.row]=e);
     renderArrangement();
-    renderKeys();renderGrid();route();
+    renderKeys();renderGrid();renderPhoneScale();route();
   })
   .catch(err=>{
     $('plants').innerHTML='<li class="empty">Unable to load the play observations. If you opened this file directly, serve the folder with a local web server.</li>';
