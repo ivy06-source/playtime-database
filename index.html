@@ -20,7 +20,6 @@
     --card:#fff;
     --selected:#ece4d6;
     --stem:#2b2a27;
-    --ring:#e4ded3;
     --focus:#1a56db;
     --serif:"IBM Plex Serif",Georgia,serif;
   }
@@ -87,7 +86,6 @@
   .axis-y .axis-title{position:absolute;left:0;top:50%;transform:translate(-30%,-50%) rotate(-90deg);font-size:1.1rem;font-weight:700;white-space:nowrap}
   .axis-y .tick{position:absolute;right:6px;font-size:.85rem;color:var(--muted);transform:translateY(-50%)}
   .garden-inner{position:relative;flex:none}
-  .baseline{position:absolute;left:0;right:0;border-top:1.5px solid var(--ink);pointer-events:none}
   .plants{display:flex;list-style:none;margin:0;padding:0 8px;position:relative}
   .plants li[hidden]{display:none}
   .plant{display:flex;flex-direction:column;align-items:center;width:124px;padding:0 4px 10px;text-decoration:none;color:var(--ink);border-radius:10px;transition:opacity .2s}
@@ -387,10 +385,8 @@ function plantSVG(e){
   }
   const curve=s=>{const P1=[cx+(s.tx-cx)*.15,H-(H-s.ty)*.55];return`M${cx},${H} Q${P1[0].toFixed(1)},${P1[1].toFixed(1)} ${s.tx.toFixed(1)},${s.ty.toFixed(1)}`};
   const m=stems[0];
-  const rings=[22,30,38].map(r=>`<circle cx="${m.tx}" cy="${m.ty}" r="${r}" fill="none" stroke="var(--ring)" stroke-width="1"/>`).join('');
   const order=[...stems.slice(1),m]; // draw the main flower last so it sits on top
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
-    ${rings}
     ${order.map(s=>`<path d="${curve(s)}" fill="none" stroke="var(--stem)" stroke-width="${s.main?1.6:1.2}" stroke-linecap="round"/>`).join('')}
     ${order.map(s=>`<g transform="translate(${s.tx.toFixed(1)} ${s.ty.toFixed(1)}) scale(${s.main?1.15:.8})">${head(e._pull,f.fill,f.stroke)}</g>`).join('')}
   </svg>`;
@@ -420,7 +416,6 @@ function renderGrid(){
     const y=H-lv*STEP;
     const t=document.createElement('span');t.className='tick';t.style.top=y+'px';t.textContent=lv;axis.append(t);
   }
-  const b=document.createElement('div');b.className='baseline';b.style.top=(H+28)+'px';inner.prepend(b);
 }
 
 function renderKeys(){
