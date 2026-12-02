@@ -95,19 +95,18 @@
   .garden-inner{position:relative;flex:none}
   .plants{display:flex;list-style:none;margin:0;padding:0 8px;position:relative}
   .plants li[hidden]{display:none}
-  /* Part-of-day bands (from the sketch): a tinted band behind each group's plants,
-     a matching outline, and neighbouring bands overlap slightly. */
-  .group{--g-bg:transparent;--g-line:transparent;display:flex;flex-direction:column}
-  .group-night{--g-bg:rgba(210,219,245,.55);--g-line:transparent}
-  .group-morning{--g-bg:rgba(250,234,170,.35);--g-line:#e9c25a}
-  .group-afternoon{--g-bg:rgba(250,205,180,.35);--g-line:#e8893a}
-  .group-evening{--g-bg:rgba(200,222,250,.4);--g-line:#5aa0e6}
-  .group-none{--g-bg:rgba(0,0,0,.035);--g-line:var(--line)}
-  .group-plants{display:flex;list-style:none;margin:0;padding:8px 12px 0;background:var(--g-bg);border:1.5px solid var(--g-line)}
-  .group + .group{margin-left:-14px}
-  .group-label{margin:6px 0 0;padding:6px 12px;background:var(--g-bg);border:1.5px solid var(--g-line);font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  /* Part-of-day bands (from the sketch): a tinted band behind each group's plants
+     and a matching tinted label box. */
+  .group{--g-bg:transparent;display:flex;flex-direction:column}
+  .group-night{--g-bg:#e6ebf9}
+  .group-morning{--g-bg:#fdf8e6}
+  .group-afternoon{--g-bg:#fdf0e8}
+  .group-evening{--g-bg:#ebf3fd}
+  .group-none{--g-bg:#f6f6f6}
+  .group-plants{display:flex;list-style:none;margin:0;padding:8px 12px 0;background:var(--g-bg)}
+  .group-label{margin:6px 0 0;padding:6px 12px;background:var(--g-bg);font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
   .group-range{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
-  .no-label .group-plants{padding:0;border:0}
+  .no-label .group-plants{padding:0}
   .plant{display:flex;flex-direction:column;align-items:center;width:124px;padding:0 4px 10px;text-decoration:none;color:var(--ink);border-radius:10px;transition:opacity .2s}
   .plant svg{display:block;overflow:visible}
   .plant[aria-current="true"]{background:var(--selected)}
@@ -189,7 +188,6 @@
     .garden-inner{width:100%}
     .plants{flex-direction:column;gap:20px;padding:0}
     .group-plants{flex-direction:column;gap:8px;padding:10px}
-    .group + .group{margin-left:0}
     .group-label{order:-1;margin:0 0 6px;font-size:1.125rem}
     .prow{background:var(--paper)}
     .group-range{display:block;font-size:1rem}
