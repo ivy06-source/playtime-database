@@ -608,7 +608,7 @@ function plantSVGh(e){                 // phone: same plant turned sideways (ste
     <g class="ground">${fallen(e,0,cy,true)}</g>
     <g class="sway" style="animation-delay:${sway}s">
       <g class="grow-clip">
-        <g fill="var(--stem-green)">${pixCurve(P0,P1,P2,CELL)}${branches.map(b=>pixCurve([b.ax,b.ay],[b.ax+(b.tx-b.ax)*.15,b.ay+(b.ty-b.ay)*.65],[b.tx,b.ty],CELL)).join('')}</g>
+        <g fill="var(--stem-green)">${pixCurve(P0,P1,P2,CELL)}${pixCurve([P0[0],P0[1]+CELL],[P1[0],P1[1]+CELL],[P2[0]-CELL*2,P2[1]+CELL],CELL)}${branches.map(b=>{const c=[b.ax+(b.tx-b.ax)*.15,b.ay+(b.ty-b.ay)*.65];return pixCurve([b.ax,b.ay],c,[b.tx,b.ty],CELL)+pixCurve([b.ax+CELL,b.ay],[c[0]+CELL,c[1]],[b.tx+CELL,b.ty],CELL)}).join('')}</g>
         <g fill="var(--stem-light)">${pixCurve([P0[0],P0[1]-CELL],[P1[0],P1[1]-CELL],[P2[0],P2[1]-CELL],CELL,0,.9)}</g>
         ${len>=90?[[.12,-.85],[.28,.85]].map(([t,d])=>{const[x,y]=at(t);return leafPix(x,y,d,CELL)}).join(''):''}
       </g>
@@ -698,7 +698,7 @@ function plantSVG(e){
     <g class="ground">${fallen(e,cx,H-CELL/2,false)}</g>
     <g class="sway" style="animation-delay:${sway}s">
       <g class="grow-clip">
-        <g fill="var(--stem-green)">${pixCurve(P0,P1,P2,CELL)}${branches.map(b=>pixCurve([b.ax,b.ay],[b.ax+(b.tx-b.ax)*.65,b.ay-(b.ay-b.ty)*.15],[b.tx,b.ty],CELL)).join('')}</g>
+        <g fill="var(--stem-green)">${pixCurve(P0,P1,P2,CELL)}${pixCurve([P0[0]+CELL,P0[1]],[P1[0]+CELL,P1[1]],[P2[0]+CELL,P2[1]+CELL*2],CELL)}${branches.map(b=>{const c=[b.ax+(b.tx-b.ax)*.65,b.ay-(b.ay-b.ty)*.15];return pixCurve([b.ax,b.ay],c,[b.tx,b.ty],CELL)+pixCurve([b.ax,b.ay+CELL],[c[0],c[1]+CELL],[b.tx,b.ty+CELL],CELL)}).join('')}</g>
         <g fill="var(--stem-light)">${pixCurve([P0[0]-CELL,P0[1]],[P1[0]-CELL,P1[1]],[P2[0]-CELL,P2[1]],CELL,0,.9)}</g>
         ${len>=90?[[.13,-Math.PI+.6],[.3,-.6]].map(([t,d])=>{const[x,y]=at(t);return leafPix(x,y,d,CELL)}).join(''):''}
       </g>
