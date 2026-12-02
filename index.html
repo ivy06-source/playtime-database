@@ -123,7 +123,9 @@
   .facts div:last-child{border-bottom:1px solid var(--ink)}
   .facts dt{font-weight:600}
   .facts dd{margin:0;text-align:right;white-space:pre-line;overflow-wrap:anywhere}
-  @media(max-width:420px){.facts div{grid-template-columns:1fr}.facts dd{text-align:left}}
+  .fact-with-icon{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
+  .fact-icon{flex:none}
+  @media(max-width:420px){.facts div{grid-template-columns:1fr}.facts dd{text-align:left}.fact-with-icon{justify-content:flex-start}}
   .quote{margin:0 0 18px;padding:12px 14px;border-left:3px solid var(--ink);background:var(--panel);font-family:var(--serif)}
   .quote p{margin:0}
   .quote figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
@@ -446,7 +448,8 @@ function renderDetail(e){
   }else{
     media=`<div class="no-photo"><span>No photo was submitted for this moment.</span></div>`;
   }
-  const facts=[['When',formatWhen(e)],['Where',orNR(e.location)],['Key tool',orNR(e.key_tool)],['Number of people',PEOPLE[e.row]||'Not recorded'],['Pull',orNR(e.pull)],['Feeling',orNR(e.feeling)],['Safe because',orNR(e.trust)],['Rewarding',score?`${score} of 10`:'Not rated']];
+  const facts=[['When',formatWhen(e)],['Where',orNR(e.location)],['Key tool',orNR(e.key_tool)],['Number of people',PEOPLE[e.row]||'Not recorded'],['Pull',orNR(e.pull),`<svg class="fact-icon" width="28" height="28" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">${head(e._pull,'#e2ddd3','#3a3833',true)}</svg>`],
+    ['Feeling',orNR(e.feeling),`<span class="dot fact-icon" style="background:${FEELINGS[e._feel].fill};border-color:${FEELINGS[e._feel].stroke}" aria-hidden="true"></span>`],['Safe because',orNR(e.trust)],['Rewarding',score?`${score} of 10`:'Not rated']];
   const notes=[['Domain',e.domain],['Group',e.group],['Mode',e.mode],['Medium',e.medium],['Did the observer take part?',e.self_observed],
     ['What made the tool playful',[e.playful,e.playful_why].filter(Boolean).join(' — ')],['Why this pull',e.pull_why],
     ['Signs of play',[e.signs,e.signs_why].filter(Boolean).join(' — ')],['Why this feeling',e.feeling_why],['Anything else',e.anything_else]].filter(([,v])=>v);
@@ -457,7 +460,7 @@ function renderDetail(e){
     <div class="detail-body">
       <h2 id="detail-title" tabindex="-1">${esc(nameOf(e))}</h2>
       <p class="detail-desc">${esc(orNR(e.description))}</p>
-      <dl class="facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <dl class="facts">${facts.map(([k,v,icon])=>`<div><dt>${k}</dt><dd>${icon?`<span class="fact-with-icon">${icon}<span>${esc(v)}</span></span>`:esc(v)}</dd></div>`).join('')}</dl>
       ${why?`<figure class="quote"><p>“${esc(why)}”</p><figcaption>Why it was rewarding (${score} of 10)</figcaption></figure>`:''}
       ${notes.length?`<details class="notes"><summary>Full observation notes</summary>${notes.map(([k,v])=>`<h3>${k}</h3><p>${esc(v)}</p>`).join('')}</details>`:''}
       <nav class="pager" aria-label="Moments">${pager(prev,'← Previous','prev')}${pager(next,'Next moment →','next')}</nav>
