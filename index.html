@@ -102,19 +102,19 @@
   .plants{display:grid;grid-auto-flow:column;grid-template-rows:1fr auto;justify-content:start}
   .group{display:grid;grid-row:span 2;grid-template-rows:subgrid}
   /* Pixel grass at the foot of the plants, tinted by part of day (dark base, mid, light tips) */
-  .group{--grass-d:#3f7a2e;--grass:#5f9e3c;--grass-l:#9ccc65}
-  .group-night{--grass-d:#1f4a4a;--grass:#2f6b62;--grass-l:#5a9a86}
-  .group-morning{--grass-d:#4f8a2a;--grass:#78b441;--grass-l:#b8dc6c}
-  .group-afternoon{--grass-d:#6a7f24;--grass:#97a83a;--grass-l:#d4c862}
-  .group-evening{--grass-d:#3a4f45;--grass:#5a7058;--grass-l:#a08a9a}
-  .group-none{--grass-d:#6b7268;--grass:#8d958a;--grass-l:#b9bfb4}
+  .group{--grass-d:#2f7a2a;--grass:#4fae3a;--grass-l:#9edc5a;--grass-w:#e6f6c8;--tag:#eef8e4}
+  .group-night{--grass-d:#16324a;--grass:#2b5878;--grass-l:#5f93b8;--grass-w:#cfe2f2;--tag:#e6eef7}
+  .group-morning{--grass-d:#2f7a2a;--grass:#4fae3a;--grass-l:#9edc5a;--grass-w:#e6f6c8;--tag:#eef8e4}
+  .group-afternoon{--grass-d:#8a6a10;--grass:#c09a22;--grass-l:#ebd05a;--grass-w:#fbf1c8;--tag:#fcf4dc}
+  .group-evening{--grass-d:#45305e;--grass:#6e5290;--grass-l:#a98bcb;--grass-w:#ebe2f6;--tag:#f1ecf8}
+  .group-none{--grass-d:#555;--grass:#868686;--grass-l:#bcbcbc;--grass-w:#ececec;--tag:#f2f2f2}
   .group-plants{display:flex;list-style:none;margin:0;padding:8px 12px 0}
-  .group-label{margin:6px 0 0;padding:6px 12px;font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .group-label{margin:6px 0 0;padding:6px 12px;background:var(--tag);border-radius:6px;font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
   .group-range{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
   .no-label .group-plants{padding:8px 0 0}
-  .plant{display:flex;flex-direction:column;align-items:center;width:124px;padding:0 4px 10px;text-decoration:none;color:var(--ink);border-radius:10px}
+  .plant{display:flex;flex-direction:column;align-items:center;width:104px;padding:0 2px 10px;text-decoration:none;color:var(--ink);border-radius:10px}
   .plant svg,.plant .base{transition:opacity .2s}
-  .plant svg{display:block;overflow:visible}
+  .plant svg{display:block;overflow:visible;margin:0 -8px}  /* plants sit closer; flowers and grass may overlap the neighbor a little */
   .plant[aria-current="true"]{background:var(--selected)}
   .plant.dim svg,.plant.dim .base{opacity:.25}
   /* Growing animation: stems draw upward, then flowers pop open. Added per plant as it scrolls into view. */
@@ -137,7 +137,7 @@
   .plant.dim .plant-name,.plant.dim .plant-time{color:var(--muted)}
   .base{position:relative;z-index:1;width:68px;height:68px;border-radius:50%;border:4px solid var(--line);overflow:hidden;background:#ddd6c9;margin-top:-4px;flex:none;display:flex;align-items:center;justify-content:center;font-size:.72rem;text-align:center;line-height:1.1;color:var(--muted)}
   .base img{width:100%;height:100%;object-fit:cover;display:block}
-  .plant-name{margin-top:8px;font-size:.9rem;font-weight:600;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:112px}
+  .plant-name{margin-top:8px;font-size:.9rem;font-weight:600;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100px}
   .plant-time{font-size:.8rem;color:var(--muted);text-align:center}
   .axis-x-ends{display:flex;justify-content:space-between;padding:6px 8px 0;font-size:.85rem;color:var(--muted)}
   .axis-x-title{text-align:center;font-size:1.25rem;font-weight:700;margin:10px 0 0}
@@ -686,16 +686,36 @@ function fallen(e,cx,cy,horizontal){
 // Pixel grass tuft along the ground line. Desktop: blades rise from y=gy across x0..x1.
 // Phone (horizontal): blades grow right from x=gy across y0..y1. Colors come from the group.
 function grassPix(e,a0,a1,g,horizontal,front){
-  const rnd=rndFor(+e.row+(front?500:0));let back='',mid='',tip='';
-  const px=(u,v)=>{const x=horizontal?v:u,y=horizontal?u:v;return `<rect x="${(x-CELL/2).toFixed(1)}" y="${(y-CELL/2).toFixed(1)}" width="${(CELL+.05).toFixed(2)}" height="${(CELL+.05).toFixed(2)}"/>`};
-  const dir=horizontal?1:-1;
-  for(let i=0,u=snap(a0);u<=a1;i++,u+=CELL){
-    if(front&&rnd(i+300)<.6)continue;                        // front layer: only some blades, over the stem base
-    const r=rnd(i),h=front?2+Math.floor(r*3):(r<.15?8+Math.floor(rnd(i+200)*4):3+Math.floor(r*5));
-    if(!front)back+=px(u,g)+px(u,g-dir*CELL);                 // soil line under the blades
-    for(let k=1;k<=h;k++){const v=g+dir*k*CELL;if(k===h)tip+=px(u,v);else if(k<=h/2)back+=px(u,v);else mid+=px(u,v)}
+  // Layered pixel grass (after the reference): a ragged light base, then dark back blades,
+  // mid blades and light front blades that lean and curve, plus loose pixel specks at the tips.
+  const rnd=rndFor(+e.row+(front?500:0)),maxH=horizontal?8:18,cells=new Map();
+  const c0=Math.round(a0/CELL),c1=Math.round(a1/CELL);
+  const put=(cu,cv,tone)=>{if(cv>=0&&cu>=c0-2&&cu<=c1+2)cells.set(cu+','+cv,tone)};
+  let k=0;const R=()=>rnd(k++);
+  const ph=rnd(999)*6.3,clump=cu=>.45+.55*Math.max(0,Math.sin(cu*.28+ph))**.7;   // tufts: taller clumps with lower gaps
+  if(!front)for(let cu=c0;cu<=c1;cu++){const t=1+Math.floor(R()*1.6);for(let v=0;v<t;v++)put(cu,v,'m')}
+  const layers=front?[['l',.9,.45]]:[['d',.7,1],['m',.75,.8],['l',.65,.5]];
+  for(const[tone,dens,hs]of layers){
+    for(let cu=c0;cu<=c1;cu++){
+      if(R()>dens*(front?.35:1))continue;
+      const h=Math.max(2,Math.round(maxH*hs*clump(cu)*(.45+.55*R()+(R()<.12?.35:0)))),lean=(R()-.5)*(R()<.3?2.4:1.2),wide=R()<.6;
+      let tipU=cu,tipV=0;
+      for(let v=0;v<h;v++){
+        const f=v/h,u=cu+Math.round(lean*f*f*h*.6);
+        put(u,v,tone);if(wide&&f<.6)put(u+1,v,tone);
+        tipU=u;tipV=v;
+      }
+      if(R()<.35)put(tipU+(lean>0?1:-1)*(1+Math.floor(R()*2)),tipV+1+Math.floor(R()*2),R()<.5?'l':'d');   // loose speck
+    }
   }
-  return `<g fill="var(--grass-d)">${back}</g><g fill="var(--grass)">${mid}</g><g fill="var(--grass-l)">${tip}</g>`;
+  if(!front)for(let n=0;n<(c1-c0)/14;n++)put(c0+Math.floor(R()*(c1-c0)),Math.floor(R()*2),'w');          // tiny light glints near the ground
+  const out={d:'',m:'',l:'',w:''};
+  for(const[key,tone]of cells){
+    const[cu,cv]=key.split(',').map(Number),u=cu*CELL,v=(cv+.5)*CELL;
+    const x=horizontal?g+v:u,y=horizontal?u:g-v;
+    out[tone]+=`<rect x="${(x-CELL/2).toFixed(1)}" y="${(y-CELL/2).toFixed(1)}" width="${(CELL+.05).toFixed(2)}" height="${(CELL+.05).toFixed(2)}"/>`;
+  }
+  return `<g fill="var(--grass-d)">${out.d}</g><g fill="var(--grass)">${out.m}</g><g fill="var(--grass-l)">${out.l}</g><g fill="var(--grass-w)">${out.w}</g>`;
 }
 // Growth timing: the stem is revealed from its root in pixel steps; each flower pops open
 // when the reveal reaches it (delay = how far along the reveal it sits).
