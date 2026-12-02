@@ -51,6 +51,8 @@
   .intro-text{flex:1 1 520px;max-width:760px}
   h1{font-family:var(--serif);font-size:clamp(2.4rem,7.5vw,4rem);font-weight:400;line-height:1;margin:0 0 6px;letter-spacing:.01em}
   .tagline{font-family:var(--serif);font-size:clamp(1.1rem,2.8vw,1.4rem);margin:0 0 14px;font-weight:300}
+  .def-drop summary{cursor:pointer;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+  .def-drop .definition{margin:4px 0 0}
   .definition{margin:0;color:#3a3833;max-width:68ch;font-size:1rem}
   .definition strong{font-weight:700}
 
@@ -155,7 +157,10 @@
       <div class="intro-text">
         <h1>Play Garden</h1>
         <p class="tagline">Play is the freedom to discover possibilities in the everyday.</p>
-        <p class="definition"><strong>Play at Northeastern</strong> is a freely chosen, engaging, and repeatable experience of exploring the world through curiosity, movement, imagination, and discovery. It creates enjoyment and connection without requiring a specific goal or productive outcome. Play can emerge in unexpected moments, transform everyday objects into tools for exploration, and allow people to experiment and experience something simply for the joy of doing it. While all play is rewarding, not all rewarding experiences are play; play is distinguished by the freedom to explore, the opportunity for discovery, and the enjoyment of the experience itself.</p>
+        <details class="def-drop">
+          <summary>Full definition</summary>
+          <p class="definition"><strong>Play at Northeastern</strong> is a freely chosen, engaging, and repeatable experience of exploring the world through curiosity, movement, imagination, and discovery. It creates enjoyment and connection without requiring a specific goal or productive outcome. Play can emerge in unexpected moments, transform everyday objects into tools for exploration, and allow people to experiment and experience something simply for the joy of doing it. While all play is rewarding, not all rewarding experiences are play; play is distinguished by the freedom to explore, the opportunity for discovery, and the enjoyment of the experience itself.</p>
+        </details>
       </div>
       <nav class="filters" aria-label="Filter and arrange moments">
         <h2 id="filters-title">Show moments by pull</h2>
