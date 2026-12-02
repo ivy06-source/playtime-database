@@ -75,10 +75,11 @@
   .chev{margin-left:auto;width:12px;height:12px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg) translate(-3px,-3px);flex:none;margin-right:6px}
   .key-drop[open] .chev{transform:rotate(-135deg) translate(-3px,-3px)}
   .keys{display:flex;flex-wrap:wrap;gap:20px 40px;margin:4px 0 16px}
+  @media(min-width:900px){.keys{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(200px,260px);gap:16px 32px}}
   .key h2{font-size:.95rem;font-weight:700;margin:0 0 6px}
-  .key ul{list-style:none;margin:0;padding:0}
-  .key li{display:flex;align-items:center;gap:8px;min-height:32px}
-  .key-btn{font:inherit;font-size:.95rem;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px 4px 6px;margin:0 0 8px -6px;border:2px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer;text-align:left}
+  .key ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}  /* buttons wrap into rows */
+  .key li{display:flex;align-items:center}
+  .key-btn{font:inherit;font-size:.95rem;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px 4px 8px;margin:0;border:2px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer;text-align:left}
   .key-btn[aria-pressed="true"]{border-color:var(--ink);font-weight:700}
   .dot{width:18px;height:18px;border-radius:50%;border:2px solid;flex:none}
   .count{color:var(--muted)}
@@ -177,7 +178,8 @@
     .word-btn{line-height:1.2;padding:12px 0;margin:-12px 0}   /* 45px tall; 54px lines keep 8px+ between rows of words */
     .definition{font-size:1rem}
     .filters h2,.key h2{font-size:1rem}
-    .key-btn{font-size:1rem;margin-bottom:8px}
+    .key-btn{font-size:1rem}
+    .key-drop summary{font-size:1.25rem;min-height:52px}
     .key-note,.count,.garden-hint,.plant-time,.media-note,.quote figcaption,.base{font-size:1rem}
     .key-note{max-width:none}
     .detail-body h2{font-size:1.375rem;font-weight:700}
@@ -244,7 +246,7 @@
       <summary><span class="key-drop-label">Key</span><span class="key-drop-state" id="key-state"></span><span class="chev" aria-hidden="true"></span></summary>
     <div class="keys">
       <section class="key" aria-labelledby="k-feel">
-        <h2 id="k-feel">Flower color: feeling</h2>
+        <h2 id="k-feel">Flower color: What play feels like</h2>
         <ul id="feeling-key"></ul>
       </section>
       <section class="key" aria-labelledby="k-pull">
@@ -546,6 +548,8 @@ const orNR=v=>v||'Not recorded';
 // ---------- Phone: the garden turned sideways ----------
 const phoneMQ=window.matchMedia('(max-width:640px)');
 const isPhone=()=>phoneMQ.matches;
+// Phones start with the key closed (laptops keep it open); set once on load.
+if(isPhone())document.getElementById('key-drop').open=false;
 const HW=280,HSTEP=26;   // viewBox width for one phone row; 10 x 26 = 260 leaves room for the flower
 // Same encoding as plantSVG, rotated: stems start at the photo and grow right.
 function plantSVGh(e){
@@ -667,8 +671,8 @@ function renderKeys(){
   const pulls=[...new Set(entries.map(e=>e._pull))];
   const order=Object.keys(PULLS).filter(k=>pulls.includes(k));
   const pc={};entries.forEach(e=>pc[e._pull]=(pc[e._pull]||0)+1);
-  const glyph=(k,sz=40)=>`<svg width="${sz}" height="${sz}" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">${head(k,'#e2ddd3','#3a3833',true)}</svg>`;
-  const allGlyph=`<svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">${[['curiosity',-9,-9],['challenge',9,-9],['gratification',-9,9],['urgency',9,9]].map(([k,x,y])=>`<g transform="translate(${x} ${y}) scale(.45)">${head(k,'#e2ddd3','#3a3833',true)}</g>`).join('')}</svg>`;
+  const glyph=(k,sz=28)=>`<svg width="${sz}" height="${sz}" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">${head(k,'#e2ddd3','#3a3833',true)}</svg>`;
+  const allGlyph=`<svg width="30" height="30" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">${[['curiosity',-9,-9],['challenge',9,-9],['gratification',-9,9],['urgency',9,9]].map(([k,x,y])=>`<g transform="translate(${x} ${y}) scale(.45)">${head(k,'#e2ddd3','#3a3833',true)}</g>`).join('')}</svg>`;
   $('pull-key').innerHTML=`<li><button type="button" class="key-btn" data-pullkey="all" aria-pressed="${!pullFocus}">${allGlyph}All pulls <span class="count">(${entries.length})</span></button></li>`+
     order.map(k=>`<li><button type="button" class="key-btn" data-pullkey="${k}" aria-pressed="${pullFocus===k}">${glyph(k)}${esc(PULLS[k])} <span class="count">(${pc[k]})</span></button></li>`).join('');
   const st=[feelingFocus&&FEELINGS[feelingFocus].label,pullFocus&&PULLS[pullFocus]].filter(Boolean);
