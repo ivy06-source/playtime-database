@@ -3,30 +3,216 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Play Time Observations</title>
+<title>Northeastern Student Play Garden</title>
+<meta name="description" content="An archive of 41 observations of play at Northeastern University, grown as a garden ordered by time of day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+  :root{
+    color-scheme:light;
+    --ink:#111;
+    --muted:#555;
+    --line:#cfcfcf;
+    --panel:#ececec;
+    --panel-line:#bdbdbd;
+    --paper:#fff;
+    --selected:#f3ede3;      /* beige highlight from sketch 5 */
+    --stem:#43a83b;
+    --leaf-fill:#e4f4e1;
+    --leaf-line:#4c9e45;
+    --focus:#1a56db;
+  }
   *{box-sizing:border-box}
-  body{margin:0;background:#111;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-  header{padding:1.25rem}
-  h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.05;margin:0}
-  .gallery{columns:4;column-gap:0}
-  figure{break-inside:avoid;position:relative;margin:0;overflow:hidden}
-  figure img{display:block;width:100%;height:auto}
-  figcaption{position:absolute;right:0;bottom:0;left:0;padding:.65rem .75rem;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:.95rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  @media(max-width:900px){.gallery{columns:3}}
-  @media(max-width:600px){.gallery{columns:2}}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.5}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .skip{position:absolute;left:16px;top:-60px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:6px;z-index:10}
+  .skip:focus{top:8px}
+
+  /* Site bar */
+  .site-bar{border-bottom:2px solid var(--ink);padding:14px 16px}
+  .site-name{font-size:clamp(1.15rem,3.2vw,1.6rem);font-weight:500;text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+
+  .layout{padding:0 16px 32px}
+  @media(min-width:900px){
+    .layout{padding:0 24px 40px}
+    .layout.has-detail{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;align-items:start}
+  }
+  @media(max-width:899px){
+    .layout.has-detail #home{display:none}
+  }
+
+  /* Intro */
+  .intro{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:flex-start;padding-top:20px}
+  .intro-text{flex:1 1 520px;max-width:760px}
+  h1{font-size:clamp(2.2rem,7vw,3.6rem);font-weight:800;line-height:1;margin:0 0 12px;letter-spacing:-.02em}
+  .tagline{font-size:clamp(1.15rem,3vw,1.45rem);margin:0 0 10px;font-weight:500}
+  .definition{margin:0;color:#222;max-width:68ch}
+  .definition strong{font-weight:700}
+
+  /* Pull filter chips (top right in sketch) */
+  .filters{flex:0 1 auto}
+  .filters h2{font-size:.95rem;font-weight:600;margin:0 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+  .chip{font:inherit;font-weight:600;font-size:1rem;min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+  /* Keys */
+  .keys{display:flex;flex-wrap:wrap;gap:20px 40px;margin:24px 0 8px}
+  .key h2{font-size:.95rem;font-weight:700;margin:0 0 6px}
+  .key ul{list-style:none;margin:0;padding:0}
+  .key li{display:flex;align-items:center;gap:8px;min-height:32px}
+  .key-btn{font:inherit;font-size:.95rem;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px 4px 6px;margin:0 0 2px -6px;border:2px solid transparent;border-radius:8px;background:none;color:var(--ink);cursor:pointer;text-align:left}
+  .key-btn[aria-pressed="true"]{border-color:var(--ink);font-weight:700}
+  .dot{width:18px;height:18px;border-radius:50%;border:2px solid;flex:none}
+  .count{color:var(--muted)}
+  .key-note{font-size:.85rem;color:var(--muted);margin:4px 0 0;max-width:30ch}
+  .reward-scale{display:flex;align-items:flex-end;gap:6px}
+  .reward-scale figure{margin:0;display:flex;flex-direction:column;align-items:center;font-size:.85rem}
+  .reward-ends{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+
+  /* Garden */
+  .garden-section{margin-top:12px}
+  .garden-hint{font-size:.95rem;color:var(--muted);margin:0 0 6px}
+  .garden-scroll{display:flex;overflow-x:auto;overscroll-behavior-x:contain;border-bottom:1px solid var(--line);padding-bottom:8px;-webkit-overflow-scrolling:touch}
+  .axis-y{position:sticky;left:0;z-index:2;flex:none;width:58px;background:var(--paper);height:360px}
+  .axis-y .axis-title{position:absolute;left:0;top:50%;transform:translate(-30%,-50%) rotate(-90deg);font-size:1.1rem;font-weight:700;white-space:nowrap}
+  .axis-y .tick{position:absolute;right:6px;font-size:.85rem;color:var(--muted);transform:translateY(-50%)}
+  .garden-inner{position:relative;flex:none}
+  .grid{position:absolute;left:0;right:0;border-top:2px dashed #d9d9d9;pointer-events:none}
+  .plants{display:flex;list-style:none;margin:0;padding:0 8px;position:relative}
+  .plants li[hidden]{display:none}
+  .plant{display:flex;flex-direction:column;align-items:center;width:100px;padding:0 4px 10px;text-decoration:none;color:var(--ink);border-radius:10px;transition:opacity .2s}
+  .plant svg{display:block;overflow:visible}
+  .plant[aria-current="true"]{background:var(--selected)}
+  .plant.dim{opacity:.22}
+  .base{width:64px;height:64px;border-radius:50%;border:2px solid var(--ink);overflow:hidden;background:var(--panel);margin-top:-2px;flex:none;display:flex;align-items:center;justify-content:center;font-size:.7rem;text-align:center;line-height:1.1;color:var(--muted)}
+  .base img{width:100%;height:100%;object-fit:cover;display:block}
+  .plant-name{margin-top:8px;font-size:.9rem;font-weight:600;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:92px}
+  .plant-time{font-size:.8rem;color:var(--muted);text-align:center}
+  .axis-x-ends{display:flex;justify-content:space-between;padding:6px 8px 0;font-size:.85rem;color:var(--muted)}
+  .axis-x-title{text-align:center;font-size:1.25rem;font-weight:700;margin:10px 0 0}
+  .empty{padding:24px 0}
+
+  .page-foot{margin-top:28px;font-size:.9rem;color:var(--muted);max-width:68ch}
+  .btn{font:inherit;font-weight:600;font-size:1rem;min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn[aria-disabled="true"]{opacity:.4;cursor:default}
+
+  /* Detail panel (sketch 5) */
+  #detail{background:var(--panel);border:2px solid var(--panel-line);margin-top:20px}
+  @media(min-width:900px){#detail{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+  .detail-top{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:2px solid var(--panel-line)}
+  .media{background:#dcdcdc;border-bottom:2px solid var(--panel-line)}
+  .media img,.media video{display:block;width:100%;max-height:340px;object-fit:contain;background:#dcdcdc}
+  .media .no-photo{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--muted);background:linear-gradient(to top right,transparent calc(50% - 1px),var(--panel-line) 50%,transparent calc(50% + 1px)),linear-gradient(to bottom right,transparent calc(50% - 1px),var(--panel-line) 50%,transparent calc(50% + 1px))}
+  .no-photo span{background:#dcdcdc;padding:4px 8px}
+  .media-note{font-size:.85rem;color:var(--muted);padding:6px 14px;margin:0}
+  .detail-body{padding:14px 16px 18px}
+  .detail-body h2{font-size:1.7rem;font-weight:800;line-height:1.15;margin:0 0 6px}
+  .detail-body h2:focus{outline:none}
+  .detail-desc{margin:0 0 14px}
+  .facts{margin:0 0 16px}
+  .facts div{display:grid;grid-template-columns:8.5em 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--ink)}
+  .facts div:last-child{border-bottom:1px solid var(--ink)}
+  .facts dt{font-weight:600}
+  .facts dd{margin:0;text-align:right;white-space:pre-line;overflow-wrap:anywhere}
+  @media(max-width:420px){.facts div{grid-template-columns:1fr}.facts dd{text-align:left}}
+  .quote{margin:0 0 18px;padding:12px 14px;border:2px solid var(--ink);background:#dedede}
+  .quote p{margin:0}
+  .quote figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
+  .rate{border:2px solid var(--panel-line);background:var(--paper);padding:12px 14px;margin:0 0 18px}
+  .rate legend,.rate .lbl{font-weight:700;padding:0}
+  .rate fieldset{border:0;margin:0;padding:0}
+  .rate .hint{font-size:.85rem;color:var(--muted);margin:2px 0 8px}
+  .scores{display:flex;gap:6px;flex-wrap:wrap}
+  .scores label{position:relative}
+  .scores input{position:absolute;opacity:0;width:1px;height:1px}
+  .scores span{display:flex;flex-direction:column;align-items:center;justify-content:center;width:50px;height:56px;border:2px solid var(--line);border-radius:8px;font-weight:700;cursor:pointer;font-size:.95rem}
+  .scores input:checked + span{border-color:var(--ink);background:var(--leaf-fill)}
+  .scores input:focus-visible + span{outline:3px solid var(--focus);outline-offset:2px}
+  .rate textarea{width:100%;min-height:88px;font:inherit;font-size:1rem;padding:8px;border:2px solid var(--line);border-radius:6px;margin-top:4px}
+  .rate-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .rate-status{font-size:.9rem;margin:8px 0 0;min-height:1.4em}
+  .pager{display:flex;justify-content:space-between;gap:10px}
+  details.notes{margin:0 0 18px;border-top:1px solid var(--ink);padding-top:6px}
+  details.notes summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+  details.notes h3{font-size:1rem;margin:12px 0 2px}
+  details.notes p{margin:0;white-space:pre-line}
+
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Play Time Observations</h1>
+<a class="skip" href="#garden">Skip to the garden</a>
+<header class="site-bar">
+  <a class="site-name" href="#garden">Northeastern Student Play Garden</a>
 </header>
-<main class="gallery" id="gallery" aria-label="Play time observation photos"></main>
+
+<div class="layout" id="layout">
+  <main id="home">
+    <div class="intro">
+      <div class="intro-text">
+        <h1>Play Garden</h1>
+        <p class="tagline">Play is the freedom to discover possibilities in the everyday.</p>
+        <p class="definition"><strong>Play at Northeastern</strong> is a freely chosen, engaging, and repeatable experience of exploring the world through curiosity, movement, imagination, and discovery. It creates enjoyment and connection without requiring a specific goal or productive outcome. Play can emerge in unexpected moments, transform everyday objects into tools for exploration, and allow people to experiment and experience something simply for the joy of doing it. While all play is rewarding, not all rewarding experiences are play; play is distinguished by the freedom to explore, the opportunity for discovery, and the enjoyment of the experience itself.</p>
+      </div>
+      <nav class="filters" aria-labelledby="filters-title">
+        <h2 id="filters-title">Show moments by pull</h2>
+        <ul class="chips" id="chips"></ul>
+      </nav>
+    </div>
+
+    <div class="keys">
+      <section class="key" aria-labelledby="k-feel">
+        <h2 id="k-feel">Flower color: feeling</h2>
+        <ul id="feeling-key"></ul>
+        <p class="key-note">Tap a feeling to highlight only those flowers. Tap it again to show all.</p>
+      </section>
+      <section class="key" aria-labelledby="k-pull">
+        <h2 id="k-pull">Flower shape: pull</h2>
+        <ul id="pull-key"></ul>
+      </section>
+      <section class="key" aria-labelledby="k-reward">
+        <h2 id="k-reward">How rewarding</h2>
+        <div class="reward-scale" id="reward-key"></div>
+        <div class="reward-ends"><span>low</span><span>high</span></div>
+        <p class="key-note">Plant height and number of leaves show the 1–5 rating. A short sprout means not yet rated. Open a moment to rate it.</p>
+      </section>
+    </div>
+
+    <p class="sr-only" id="status" aria-live="polite"></p>
+
+    <section class="garden-section" id="garden" aria-labelledby="garden-title" tabindex="-1">
+      <h2 id="garden-title" class="sr-only">Garden of play moments, ordered by time of day</h2>
+      <p class="garden-hint" id="garden-hint">Scroll sideways to see every moment. Tap a plant to open it.</p>
+      <div class="garden-scroll" id="garden-scroll" role="region" aria-label="Garden, scrolls sideways" tabindex="0">
+        <div class="axis-y" id="axis-y" aria-hidden="true"><span class="axis-title">Rewarding</span></div>
+        <div class="garden-inner" id="garden-inner">
+          <ol class="plants" id="plants"></ol>
+          <div class="axis-x-ends" aria-hidden="true"><span>12 AM</span><span>11:59 PM</span></div>
+        </div>
+      </div>
+      <p class="axis-x-title" aria-hidden="true">Time of day →</p>
+    </section>
+
+    <footer class="page-foot">
+      <p>Ratings you enter are saved only in this browser on this device. Other visitors won't see them.</p>
+      <button class="btn" type="button" id="download">Download my ratings (CSV)</button>
+    </footer>
+  </main>
+
+  <section id="detail" aria-labelledby="detail-title" hidden></section>
+</div>
+
 <script>
-// Small CSV parser that handles quoted fields, commas, and line breaks inside quotes.
+// ---------- CSV ----------
 function parseCSV(text){
   const rows=[];let row=[],field='',q=false;
-  text=text.replace(/^\uFEFF/,'');
+  text=text.replace(/^﻿/,'');
   for(let i=0;i<text.length;i++){const c=text[i];
     if(q){ if(c=='"'){ if(text[i+1]=='"'){field+='"';i++} else q=false } else field+=c }
     else if(c=='"') q=true;
@@ -36,29 +222,281 @@ function parseCSV(text){
   }
   if(field||row.length){row.push(field);rows.push(row)}
   const head=rows.shift();
-  return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]||''])));
+  return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(head.map((h,i)=>[h,(r[i]||'').trim()])));
 }
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- Encodings ----------
+const FEELINGS={
+  humor:{label:'Humor or Silliness',fill:'#fdd9b5',stroke:'#d9661a'},
+  joy:{label:'Joy or Delight',fill:'#f8c8dc',stroke:'#c93a7a'},
+  focus:{label:'Focus or Presence',fill:'#c7ddf6',stroke:'#2f6fc0'},
+  awe:{label:'Awe or Wonder',fill:'#fbe9a2',stroke:'#a87e00'},
+  calm:{label:'Calm or Content',fill:'#dfd2f5',stroke:'#7550c2'},
+  excite:{label:'Excitement',fill:'#f7c5c5',stroke:'#c23636'},
+  other:{label:'Other',fill:'#e0e0e0',stroke:'#666'}
+};
+function feelingKey(f){
+  f=f.toLowerCase();
+  if(f.startsWith('humor'))return'humor';
+  if(f.includes('joy'))return'joy';        // includes row 21 "dog:joy & relief, me:humor & relief"
+  if(f.startsWith('focus'))return'focus';
+  if(f.startsWith('awe'))return'awe';
+  if(f.startsWith('calm'))return'calm';
+  if(f.startsWith('excite'))return'excite';
+  return'other';
+}
+const PULLS={
+  curiosity:'Curiosity',challenge:'Challenge',gratification:'Gratification',
+  visibility:'Visibility',urgency:'Urgency',community:'Community',none:'Not recorded'
+};
+function pullKey(p){
+  p=p.toLowerCase();
+  for(const k of ['curiosity','challenge','gratification','visibility','urgency','community']) if(p.includes(k))return k;
+  return'none';
+}
+const FILTERS=[['all','All moments'],['curiosity','Curiosity'],['challenge','Challenge'],['gratification','Gratification']];
+
+// ---------- Flower head shapes (centered at 0,0) ----------
+const pol=(r,a)=>[r*Math.cos(a),r*Math.sin(a)];
+function head(kind,fill,stroke){
+  const st=`fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"`;
+  let s='';
+  if(kind==='curiosity'){
+    for(let i=0;i<5;i++){const[x,y]=pol(9,-Math.PI/2+i*2*Math.PI/5);s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" ${st}/>`}
+    s+=`<circle r="6" ${st}/>`;
+  }else if(kind==='challenge'){
+    for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3,[tx,ty]=pol(19,a),[l1,l2]=pol(9,a-.42),[r1,r2]=pol(9,a+.42);
+      s+=`<polygon points="${tx.toFixed(1)},${ty.toFixed(1)} ${l1.toFixed(1)},${l2.toFixed(1)} ${r1.toFixed(1)},${r2.toFixed(1)}" ${st}/>`}
+    s+=`<circle r="6.5" ${st}/>`;
+  }else if(kind==='gratification'){
+    s+=`<path d="M0 12 C-18 0 -12 -15 0 -5 C12 -15 18 0 0 12 Z" ${st}/>`;
+  }else if(kind==='visibility'){
+    for(let i=0;i<4;i++){const deg=-90+i*90,[x,y]=pol(10,deg*Math.PI/180);s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="10" ry="4.5" transform="rotate(${deg} ${x.toFixed(1)} ${y.toFixed(1)})" ${st}/>`}
+    s+=`<circle r="4.5" ${st}/>`;
+  }else if(kind==='urgency'){
+    let pts=[];for(let i=0;i<10;i++){const[x,y]=pol(i%2?7:16,-Math.PI/2+i*Math.PI/5);pts.push(x.toFixed(1)+','+y.toFixed(1))}
+    s+=`<polygon points="${pts.join(' ')}" ${st}/>`;
+  }else if(kind==='community'){
+    for(let i=0;i<4;i++){const a=-Math.PI/4+i*Math.PI/2,[tx,ty]=pol(18,a),[mx,my]=pol(9,a),[l1,l2]=pol(9,a-.6),[r1,r2]=pol(9,a+.6),[bx,by]=pol(4,a);
+      s+=`<polygon points="${tx.toFixed(1)},${ty.toFixed(1)} ${l1.toFixed(1)},${l2.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)} ${r1.toFixed(1)},${r2.toFixed(1)}" ${st}/>`}
+    s+=`<circle r="5" ${st}/>`;
+  }else{
+    s+=`<circle r="7" ${st}/>`;
+  }
+  return s;
+}
+const leaf=(x,y,deg)=>`<ellipse cx="${x}" cy="${y}" rx="13" ry="6" transform="rotate(${deg} ${x} ${y})" fill="var(--leaf-fill)" stroke="var(--leaf-line)" stroke-width="1.5"/>`;
+
+// ---------- Geometry ----------
+const H=360, STEP=64, W=92, SPROUT=30;
+const stemLen=score=>score?score*STEP:SPROUT;
+
+// ---------- Ratings (browser only) ----------
+const RKEY='playGardenRatings';
+let ratings={};
+try{ratings=JSON.parse(localStorage.getItem(RKEY)||'{}')||{}}catch(e){ratings={}}
+function saveRatings(){try{localStorage.setItem(RKEY,JSON.stringify(ratings));return true}catch(e){return false}}
+const scoreOf=row=>(ratings[row]&&ratings[row].score)||0;
+
+// ---------- Helpers ----------
+function minutesOf(t){
+  const m=/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(t||'');if(!m)return null;
+  let h=+m[1]%12;if(m[3].toUpperCase()==='PM')h+=12;return h*60+ +m[2];
+}
+function formatWhen(e){
+  let d='';
+  if(e.date){const[y,mo,da]=e.date.split('-').map(Number);const dt=new Date(y,mo-1,da);
+    d=dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}
+  return [d,e.time||'time not recorded'].filter(Boolean).join(', ');
+}
+const nameOf=e=>e.activity||'Untitled moment';
+const orNR=v=>v||'Not recorded';
+
+// ---------- State ----------
+let entries=[],byRow={},pullFilter='all',feelingFocus=null,openRow=null;
+const $=id=>document.getElementById(id);
+
+function visibleEntries(){return entries.filter(e=>pullFilter==='all'||e._pull===pullFilter)}
+
+function plantSVG(e){
+  const score=scoreOf(e.row),len=stemLen(score),cx=W/2,top=H-len,f=FEELINGS[e._feel];
+  let leaves='';
+  for(let i=0;i<score;i++){
+    const y=Math.round(H-len*(i+1)/(score+1.2)),side=i%2?1:-1;
+    leaves+=leaf(cx+side*13,y,side*-32);
+  }
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
+    <line x1="${cx}" y1="${H}" x2="${cx}" y2="${top}" stroke="var(--stem)" stroke-width="4" stroke-linecap="round"/>
+    ${leaves}
+    <g transform="translate(${cx} ${top})">${head(e._pull,f.fill,f.stroke)}</g>
+  </svg>`;
+}
+
+function renderGarden(){
+  const list=$('plants'),vis=new Set(visibleEntries().map(e=>e.row));
+  list.innerHTML=entries.map(e=>{
+    const score=scoreOf(e.row),f=FEELINGS[e._feel];
+    const label=`${nameOf(e)}. ${e.time||'Time not recorded'}. Feeling: ${orNR(e.feeling)}. Pull: ${PULLS[e._pull]}. ${score?`Rated ${score} of 5`:'Not yet rated'}.`;
+    const base=e.photo?`<img src="${esc(e.photo)}" alt="" loading="lazy" decoding="async">`:'No photo';
+    const dim=feelingFocus&&e._feel!==feelingFocus?' dim':'';
+    const cur=openRow===e.row?' aria-current="true"':'';
+    return `<li${vis.has(e.row)?'':' hidden'}><a class="plant${dim}" href="#moment-${e.row}" data-row="${e.row}" aria-label="${esc(label)}"${cur}>
+      ${plantSVG(e)}<span class="base">${base}</span>
+      <span class="plant-name">${esc(nameOf(e))}</span>
+      <span class="plant-time">${esc(e.time||'Time not recorded')}</span></a></li>`;
+  }).join('');
+  if(!vis.size)list.innerHTML='<li class="empty">No moments match this filter.</li>';
+}
+
+function renderGrid(){
+  const inner=$('garden-inner'),axis=$('axis-y');
+  inner.querySelectorAll('.grid').forEach(n=>n.remove());
+  axis.querySelectorAll('.tick').forEach(n=>n.remove());
+  for(let lv=1;lv<=5;lv++){
+    const y=H-lv*STEP;
+    const g=document.createElement('div');g.className='grid';g.style.top=y+'px';inner.prepend(g);
+    const t=document.createElement('span');t.className='tick';t.style.top=y+'px';t.textContent=lv;axis.append(t);
+  }
+}
+
+function renderKeys(){
+  const counts={};entries.forEach(e=>counts[e._feel]=(counts[e._feel]||0)+1);
+  $('feeling-key').innerHTML=Object.entries(FEELINGS).filter(([k])=>counts[k]).map(([k,f])=>
+    `<li><button type="button" class="key-btn" data-feeling="${k}" aria-pressed="${feelingFocus===k}">
+      <span class="dot" style="background:${f.fill};border-color:${f.stroke}"></span>${esc(f.label)} <span class="count">(${counts[k]})</span></button></li>`).join('');
+  const pulls=[...new Set(entries.map(e=>e._pull))];
+  const order=Object.keys(PULLS).filter(k=>pulls.includes(k));
+  $('pull-key').innerHTML=order.map(k=>`<li><svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true">${head(k,'#e6e6e6','#333')}</svg>${esc(PULLS[k])}</li>`).join('');
+  $('chips').innerHTML=FILTERS.map(([k,l])=>`<li><button type="button" class="chip" data-pull="${k}" aria-pressed="${pullFilter===k}">${l}</button></li>`).join('');
+  $('reward-key').innerHTML=[1,2,3,4,5].map(n=>`<figure><svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true">${leaf(15,10,-30)}</svg><figcaption>${n}</figcaption></figure>`).join('');
+}
+
+function announce(msg){$('status').textContent=msg}
+
+// ---------- Detail ----------
+function renderDetail(e){
+  const panel=$('detail'),vis=visibleEntries(),i=vis.findIndex(v=>v.row===e.row);
+  const prev=i>0?vis[i-1]:null,next=i>=0&&i<vis.length-1?vis[i+1]:null;
+  const r=ratings[e.row]||{};
+  let media;
+  if(e.video){
+    media=`<video controls playsinline preload="metadata" ${e.photo?`poster="${esc(e.photo)}"`:''}><source src="${esc(e.video)}" type="video/mp4">Your browser can't play this video.</video>
+      <p class="media-note">Video of ${esc(nameOf(e))}. No sound description was recorded.</p>`;
+  }else if(e.photo){
+    media=`<img src="${esc(e.photo)}" alt="Photo of ${esc(nameOf(e))}${e.location?', '+esc(e.location):''}">`;
+  }else{
+    media=`<div class="no-photo"><span>No photo was submitted for this moment.</span></div>`;
+  }
+  const facts=[['When',formatWhen(e)],['Where',orNR(e.location)],['Key tool',orNR(e.key_tool)],['Who was playing',orNR(e.who_was_playing)],['Pull',orNR(e.pull)],['Feeling',orNR(e.feeling)],['Safe because',orNR(e.trust)]];
+  const notes=[['Domain',e.domain],['Group',e.group],['Mode',e.mode],['Medium',e.medium],['Did the observer take part?',e.self_observed],
+    ['What made the tool playful',[e.playful,e.playful_why].filter(Boolean).join(' — ')],['Why this pull',e.pull_why],
+    ['Signs of play',[e.signs,e.signs_why].filter(Boolean).join(' — ')],['Why this feeling',e.feeling_why],['Anything else',e.anything_else]].filter(([,v])=>v);
+  const pager=(it,txt,rel)=>it?`<a class="btn" href="#moment-${it.row}" rel="${rel}">${txt}</a>`:`<span class="btn" aria-disabled="true">${txt}</span>`;
+  panel.innerHTML=`
+    <div class="detail-top"><a class="btn" href="#garden">← Back to garden</a><span class="count">${i+1} of ${vis.length}</span></div>
+    <div class="media">${media}</div>
+    <div class="detail-body">
+      <h2 id="detail-title" tabindex="-1">${esc(nameOf(e))}</h2>
+      <p class="detail-desc">${esc(orNR(e.description))}</p>
+      <dl class="facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      ${e.trust_why?`<figure class="quote"><p>“${esc(e.trust_why)}”</p><figcaption>Why it felt safe to play</figcaption></figure>`:''}
+      <form class="rate" id="rate-form">
+        <fieldset>
+          <legend>How rewarding was this moment?</legend>
+          <p class="hint">1 = low, 5 = high</p>
+          <div class="scores">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="score" value="${n}"${r.score===n?' checked':''}><span><svg width="24" height="14" viewBox="0 0 30 20" aria-hidden="true">${leaf(15,10,-30)}</svg>${n}</span></label>`).join('')}</div>
+        </fieldset>
+        <label class="lbl" for="rate-text" style="display:block;margin-top:12px">What made it rewarding?</label>
+        <textarea id="rate-text" name="text">${esc(r.text||'')}</textarea>
+        <div class="rate-actions">
+          <button class="btn primary" type="submit">Save rating</button>
+          ${r.score?'<button class="btn" type="button" id="rate-clear">Clear rating</button>':''}
+        </div>
+        <p class="rate-status" id="rate-status" role="status"></p>
+      </form>
+      ${notes.length?`<details class="notes"><summary>Full observation notes</summary>${notes.map(([k,v])=>`<h3>${k}</h3><p>${esc(v)}</p>`).join('')}</details>`:''}
+      <nav class="pager" aria-label="Moments">${pager(prev,'← Previous','prev')}${pager(next,'Next moment →','next')}</nav>
+    </div>`;
+  $('rate-form').addEventListener('submit',ev=>{
+    ev.preventDefault();
+    const fd=new FormData(ev.target),score=+fd.get('score')||0,text=(fd.get('text')||'').trim();
+    if(!score){$('rate-status').textContent='Choose a rating from 1 to 5 first.';return}
+    ratings[e.row]={score,text};
+    const ok=saveRatings();
+    renderGarden();
+    renderDetail(e);
+    $('rate-status').textContent=ok?`Saved: ${score} of 5. The plant has grown.`:'Saved for now, but this browser is blocking storage, so it will be lost when you leave.';
+  });
+  const clr=$('rate-clear');
+  if(clr)clr.addEventListener('click',()=>{delete ratings[e.row];saveRatings();renderGarden();renderDetail(e);$('rate-status').textContent='Rating cleared.'});
+}
+
+function route(){
+  const m=/^#moment-(\d+)$/.exec(location.hash),e=m&&byRow[m[1]];
+  const layout=$('layout'),panel=$('detail');
+  const wasOpen=openRow;
+  if(e){
+    openRow=e.row;
+    renderGarden();renderDetail(e);
+    panel.hidden=false;layout.classList.add('has-detail');
+    if(window.matchMedia('(max-width:899px)').matches)window.scrollTo(0,0);
+    else{const p=document.querySelector(`.plant[data-row="${e.row}"]`);if(p)p.scrollIntoView({block:'nearest',inline:'nearest'})}
+    $('detail-title').focus({preventScroll:true});
+    document.title=`${nameOf(e)} · Northeastern Student Play Garden`;
+  }else{
+    openRow=null;
+    panel.hidden=true;panel.innerHTML='';layout.classList.remove('has-detail');
+    renderGarden();
+    document.title='Northeastern Student Play Garden';
+    if(wasOpen){const p=document.querySelector(`.plant[data-row="${wasOpen}"]`);if(p){p.focus({preventScroll:true});p.scrollIntoView({block:'center',inline:'center'})}}
+  }
+}
+
+// ---------- Events ----------
+document.addEventListener('click',ev=>{
+  const chip=ev.target.closest('.chip');
+  if(chip){
+    pullFilter=chip.dataset.pull;renderKeys();renderGarden();
+    if(openRow)renderDetail(byRow[openRow]);
+    const n=visibleEntries().length;
+    announce(pullFilter==='all'?`Showing all ${n} moments.`:`Showing ${n} moments pulled by ${PULLS[pullFilter].toLowerCase()}.`);
+    $('garden-scroll').scrollLeft=0;
+    return;
+  }
+  const kb=ev.target.closest('.key-btn');
+  if(kb){
+    feelingFocus=feelingFocus===kb.dataset.feeling?null:kb.dataset.feeling;
+    renderKeys();renderGarden();
+    $(`feeling-key`).querySelector(`[data-feeling="${kb.dataset.feeling}"]`).focus();
+    announce(feelingFocus?`Highlighting ${FEELINGS[feelingFocus].label} moments.`:'Highlighting all feelings.');
+  }
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&openRow)location.hash='#garden'});
+window.addEventListener('hashchange',route);
+
+$('download').addEventListener('click',()=>{
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const lines=['row,activity,rewarding_score,rewarding_text',...entries.map(e=>[e.row,q(nameOf(e)),scoreOf(e.row)||'',q((ratings[e.row]||{}).text||'')].join(','))];
+  const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));
+  const a=document.createElement('a');a.href=url;a.download='play-garden-ratings.csv';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+
+// ---------- Load ----------
 fetch('data/play-time-database.csv')
-  .then(response=>{if(!response.ok)throw new Error(`CSV request failed: ${response.status}`);return response.text()})
+  .then(r=>{if(!r.ok)throw new Error(`CSV request failed: ${r.status}`);return r.text()})
   .then(text=>{
-    const gallery=document.getElementById('gallery');
-    for(const entry of parseCSV(text)){
-      if(!entry.photo)continue;
-      const figure=document.createElement('figure');
-      const image=document.createElement('img');
-      image.src=entry.photo;
-      image.alt=entry.activity||`Play time observation, row ${entry.row}`;
-      const caption=document.createElement('figcaption');
-      caption.textContent=entry.activity||'(untitled)';
-      figure.append(image,caption);
-      gallery.append(figure);
-    }
+    entries=parseCSV(text).map(e=>Object.assign(e,{_feel:feelingKey(e.feeling),_pull:pullKey(e.pull),_min:minutesOf(e.time)}));
+    // Order by time of day, 12 AM → 11:59 PM; entries with no time go last.
+    entries.sort((a,b)=>(a._min??1e9)-(b._min??1e9)||a.date.localeCompare(b.date)||a.row-b.row);
+    entries.forEach(e=>byRow[e.row]=e);
+    $('garden-hint').textContent=`${entries.length} moments, ordered by time of day from 12 AM to 11:59 PM. Scroll sideways to see them all. Tap a plant to open it.`;
+    renderKeys();renderGrid();route();
   })
-  .catch(error=>{
-    const message=document.createElement('p');
-    message.textContent='Unable to load the observation photos.';
-    document.getElementById('gallery').append(message);
-    console.error(error);
+  .catch(err=>{
+    $('plants').innerHTML='<li class="empty">Unable to load the play observations. If you opened this file directly, serve the folder with a local web server.</li>';
+    console.error(err);
   });
 </script>
 </body>
