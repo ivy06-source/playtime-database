@@ -718,19 +718,33 @@ function renderGarden(){
 // grown when the garden re-renders (opening an entry, filtering), so nothing replays.
 const grown=new Set();
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-let growObserver=null;
+let growObserver=null,nextGrowAt=0;
+const growTimers=new Map(),GROW_GAP_MS=320;   // time between one plant starting to grow and the next
 function watchGrowth(){
   if(growObserver)growObserver.disconnect();
+  growTimers.forEach(clearTimeout);growTimers.clear();nextGrowAt=0;
   const plants=[...document.querySelectorAll('#plants .plant')];
   const grow=p=>{p.classList.add('grown');grown.add(p.dataset.row)};
   plants.forEach(p=>{if(grown.has(p.dataset.row))p.classList.add('grown')});
   if(reduceMotion.matches||!('IntersectionObserver' in window)){plants.forEach(grow);return}
+  // Plants that come into view are queued and start growing one by one, in reading order.
+  const ph=isPhone();
   growObserver=new IntersectionObserver(items=>{
+    const entering=[];
     items.forEach(it=>{
-      if(it.isIntersecting)grow(it.target);
-      else{it.target.classList.remove('grown');grown.delete(it.target.dataset.row)}
+      const p=it.target,row=p.dataset.row;
+      if(it.isIntersecting){if(!grown.has(row)&&!growTimers.has(row))entering.push(it)}
+      else{clearTimeout(growTimers.get(row));growTimers.delete(row);p.classList.remove('grown');grown.delete(row)}
     });
-  },{root:isPhone()?null:$('garden-scroll'),threshold:.25});
+    if(!growTimers.size)nextGrowAt=0;   // nothing waiting: start the next plant right away
+    entering.sort((a,b)=>ph?a.boundingClientRect.top-b.boundingClientRect.top:a.boundingClientRect.left-b.boundingClientRect.left);
+    entering.forEach(it=>{
+      const now=performance.now(),start=Math.max(now,nextGrowAt);
+      nextGrowAt=start+GROW_GAP_MS;
+      const row=it.target.dataset.row;
+      growTimers.set(row,setTimeout(()=>{growTimers.delete(row);grow(it.target)},start-now));
+    });
+  },{root:ph?null:$('garden-scroll'),threshold:.25});
   plants.forEach(p=>growObserver.observe(p));
 }
 
