@@ -57,6 +57,7 @@
   /* Pull filter chips (top right in sketch) */
   .filters{flex:0 1 auto}
   .filters h2{font-size:.95rem;font-weight:600;margin:0 0 8px}
+  .sort-title{margin-top:16px!important}
   .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
   .chip{font:inherit;font-weight:500;font-size:1rem;min-height:44px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
   .chip[aria-pressed="true"]{background:var(--ink);color:#fff}
@@ -156,9 +157,14 @@
         <p class="tagline">Play is the freedom to discover possibilities in the everyday.</p>
         <p class="definition"><strong>Play at Northeastern</strong> is a freely chosen, engaging, and repeatable experience of exploring the world through curiosity, movement, imagination, and discovery. It creates enjoyment and connection without requiring a specific goal or productive outcome. Play can emerge in unexpected moments, transform everyday objects into tools for exploration, and allow people to experiment and experience something simply for the joy of doing it. While all play is rewarding, not all rewarding experiences are play; play is distinguished by the freedom to explore, the opportunity for discovery, and the enjoyment of the experience itself.</p>
       </div>
-      <nav class="filters" aria-labelledby="filters-title">
+      <nav class="filters" aria-label="Filter and arrange moments">
         <h2 id="filters-title">Show moments by pull</h2>
         <ul class="chips" id="chips"></ul>
+        <h2 id="sort-title" class="sort-title">Arrange by</h2>
+        <ul class="chips" id="sort-chips" aria-labelledby="sort-title">
+          <li><button type="button" class="chip" data-sort="time" aria-pressed="true">Time of day</button></li>
+          <li><button type="button" class="chip" data-sort="date" aria-pressed="false">Date</button></li>
+        </ul>
       </nav>
     </div>
 
@@ -184,16 +190,16 @@
     <p class="sr-only" id="status" aria-live="polite"></p>
 
     <section class="garden-section" id="garden" aria-labelledby="garden-title" tabindex="-1">
-      <h2 id="garden-title" class="sr-only">Garden of play moments, ordered by time of day</h2>
+      <h2 id="garden-title" class="sr-only">Garden of play moments</h2>
       <p class="garden-hint" id="garden-hint">Scroll sideways to see every moment. Tap a plant to open it.</p>
       <div class="garden-scroll" id="garden-scroll" role="region" aria-label="Garden, scrolls sideways" tabindex="0">
         <div class="axis-y" id="axis-y" aria-hidden="true"><span class="axis-title">Rewarding</span></div>
         <div class="garden-inner" id="garden-inner">
           <ol class="plants" id="plants"></ol>
-          <div class="axis-x-ends" aria-hidden="true"><span>12 AM</span><span>11:59 PM</span></div>
+          <div class="axis-x-ends" aria-hidden="true"><span id="axis-start">12 AM</span><span id="axis-end">11:59 PM</span></div>
         </div>
       </div>
-      <p class="axis-x-title" aria-hidden="true">Time of day →</p>
+      <p class="axis-x-title" id="axis-title" aria-hidden="true">Time of day →</p>
     </section>
   </main>
 
@@ -361,7 +367,7 @@ const nameOf=e=>e.activity||NAMES[e.row]||'Untitled moment';
 const orNR=v=>v||'Not recorded';
 
 // ---------- State ----------
-let entries=[],byRow={},pullFilter='all',feelingFocus=null,openRow=null;
+let entries=[],byRow={},pullFilter='all',sortMode='time',feelingFocus=null,openRow=null;
 const $=id=>document.getElementById(id);
 
 function visibleEntries(){return entries.filter(e=>pullFilter==='all'||e._pull===pullFilter)}
@@ -401,7 +407,7 @@ function renderGarden(){
     return `<li${vis.has(e.row)?'':' hidden'}><a class="plant${dim}" href="#moment-${e.row}" data-row="${e.row}" aria-label="${esc(label)}"${cur}>
       ${plantSVG(e)}<span class="base">${base}</span>
       <span class="plant-name">${esc(nameOf(e))}</span>
-      <span class="plant-time">${esc(e.time||'Time not recorded')}</span></a></li>`;
+      <span class="plant-time">${esc(subLabel(e))}</span></a></li>`;
   }).join('');
   if(!vis.size)list.innerHTML='<li class="empty">No moments match this filter.</li>';
 }
@@ -484,8 +490,40 @@ function route(){
   }
 }
 
+// ---------- Arrange by time of day or by date ----------
+const shortDate=d=>{if(!d)return'';const[y,m,da]=d.split('-').map(Number);return new Date(y,m-1,da).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+function subLabel(e){
+  if(sortMode==='date')return[shortDate(e.date)||'Date not recorded',e.time].filter(Boolean).join(', ');
+  return e.time||'Time not recorded';
+}
+function sortEntries(){
+  const byTime=(a,b)=>(a._min??1e9)-(b._min??1e9);
+  if(sortMode==='date')entries.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||byTime(a,b)||a.row-b.row);
+  else entries.sort((a,b)=>byTime(a,b)||a.date.localeCompare(b.date)||a.row-b.row); // no time → last
+}
+function renderArrangement(){
+  const dated=entries.filter(e=>e.date).map(e=>e.date).sort();
+  const first=shortDate(dated[0]),last=shortDate(dated[dated.length-1]);
+  if(sortMode==='date'){
+    $('axis-start').textContent=first;$('axis-end').textContent=last;$('axis-title').textContent='Date →';
+    $('garden-hint').textContent=`${entries.length} moments, ordered by date from ${first} to ${last}. Taller plants were more rewarding (rated 1–10). Scroll sideways to see them all, and tap a plant to open it.`;
+  }else{
+    $('axis-start').textContent='12 AM';$('axis-end').textContent='11:59 PM';$('axis-title').textContent='Time of day →';
+    $('garden-hint').textContent=`${entries.length} moments, ordered by time of day from 12 AM to 11:59 PM. Taller plants were more rewarding (rated 1–10). Scroll sideways to see them all, and tap a plant to open it.`;
+  }
+  document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===sortMode));
+}
+
 // ---------- Events ----------
 document.addEventListener('click',ev=>{
+  const sb=ev.target.closest('[data-sort]');
+  if(sb){
+    sortMode=sb.dataset.sort;sortEntries();renderArrangement();renderGarden();
+    if(openRow)renderDetail(byRow[openRow]);
+    announce(sortMode==='date'?'Arranged by date.':'Arranged by time of day.');
+    $('garden-scroll').scrollLeft=0;
+    return;
+  }
   const chip=ev.target.closest('.chip');
   if(chip){
     pullFilter=chip.dataset.pull;renderKeys();renderGarden();
@@ -512,10 +550,9 @@ fetch('data/play-time-database.csv')
   .then(r=>{if(!r.ok)throw new Error(`CSV request failed: ${r.status}`);return r.text()})
   .then(text=>{
     entries=parseCSV(text).map(e=>Object.assign(e,{_feel:feelingKey(e.feeling),_pull:pullKey(e.pull),_min:minutesOf(e.time)}));
-    // Order by time of day, 12 AM → 11:59 PM; entries with no time go last.
-    entries.sort((a,b)=>(a._min??1e9)-(b._min??1e9)||a.date.localeCompare(b.date)||a.row-b.row);
+    sortEntries();
     entries.forEach(e=>byRow[e.row]=e);
-    $('garden-hint').textContent=`${entries.length} moments, ordered by time of day from 12 AM to 11:59 PM. Taller plants were more rewarding (rated 1–10). Scroll sideways to see them all, and tap a plant to open it.`;
+    renderArrangement();
     renderKeys();renderGrid();route();
   })
   .catch(err=>{
