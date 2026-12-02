@@ -95,6 +95,11 @@
   .garden-inner{position:relative;flex:none}
   .plants{display:flex;list-style:none;margin:0;padding:0 8px;position:relative}
   .plants li[hidden]{display:none}
+  .plants{gap:28px}
+  .group{display:flex;flex-direction:column}
+  .group-plants{display:flex;list-style:none;margin:0;padding:0}
+  .group-label{margin:10px 6px 0;padding-top:6px;border-top:2px solid var(--ink);font-size:1rem;font-weight:700}
+  .group-range{font-weight:500;color:var(--muted)}
   .plant{display:flex;flex-direction:column;align-items:center;width:124px;padding:0 4px 10px;text-decoration:none;color:var(--ink);border-radius:10px;transition:opacity .2s}
   .plant svg{display:block;overflow:visible}
   .plant[aria-current="true"]{background:var(--selected)}
@@ -174,7 +179,10 @@
     .garden-scroll{display:block;overflow:visible;padding-bottom:0;border-bottom:0}
     .axis-y,.axis-x-ends,.axis-x-title{display:none}
     .garden-inner{width:100%}
-    .plants{flex-direction:column;gap:8px;padding:0}
+    .plants{flex-direction:column;gap:20px;padding:0}
+    .group-plants{flex-direction:column;gap:8px}
+    .group-label{order:-1;margin:0 0 8px;padding:0;border-top:0;font-size:1.125rem}
+    .group-range{display:block;font-size:1rem}
     .plant.prow{width:auto;display:grid;grid-template-columns:60px 1fr;align-items:center;padding:10px 10px 12px;border:1px solid var(--line);border-radius:12px}
     .prow .base{width:60px;height:60px;margin:0}
     .prow .hsvg{display:block;width:100%;height:auto}
@@ -580,9 +588,23 @@ function plantSVG(e){
   </svg>`;
 }
 
+// Parts of the day used to group the garden when arranged by time of day.
+const DAYPARTS=[
+  {key:'night',label:'Night',range:'12–6 AM',from:0,to:360},
+  {key:'morning',label:'Morning',range:'6 AM–12 PM',from:360,to:720},
+  {key:'afternoon',label:'Afternoon',range:'12–6 PM',from:720,to:1080},
+  {key:'evening',label:'Evening',range:'6 PM–12 AM',from:1080,to:1440}
+];
+function groupsOf(list){
+  if(sortMode!=='time')return[{label:'',range:'',items:list}];
+  const out=DAYPARTS.map(d=>({...d,items:list.filter(e=>e._min!=null&&e._min>=d.from&&e._min<d.to)}));
+  const none=list.filter(e=>e._min==null);
+  if(none.length)out.push({key:'none',label:'Time not recorded',range:'',items:none});
+  return out.filter(g=>g.items.length);
+}
 function renderGarden(){
   const list=$('plants'),vis=new Set(visibleEntries().map(e=>e.row));
-  list.innerHTML=entries.map(e=>{
+  const plantItem=e=>{
     const score=scoreOf(e.row),f=FEELINGS[e._feel];
     const label=`${nameOf(e)}. ${e.time||'Time not recorded'}. Feeling: ${orNR(e.feeling)}. Pull: ${PULLS[e._pull]}. People: ${PEOPLE[e.row]||'Not recorded'}. ${score?`Rated ${score} of 10`:'Not yet rated'}.`;
     const base=e.photo?`<img src="${esc(e.photo)}" alt="" loading="lazy" decoding="async">`:'No photo';
@@ -595,6 +617,11 @@ function renderGarden(){
       ${plantSVG(e)}<span class="base" style="border-color:${f.fill}">${base}</span>
       <span class="plant-name">${esc(nameOf(e))}</span>
       <span class="plant-time">${esc(subLabel(e))}</span></a></li>`;
+  };
+  list.innerHTML=groupsOf(entries).map(g=>{
+    const shown=g.items.filter(e=>vis.has(e.row)).length;
+    const label=g.label?`<h3 class="group-label">${esc(g.label)} <span class="group-range">${esc(g.range)}${g.range?' · ':''}${shown} ${shown===1?'moment':'moments'}</span></h3>`:'';
+    return `<li class="group${g.label?'':' no-label'}"${shown?'':' hidden'}><ol class="group-plants">${g.items.map(plantItem).join('')}</ol>${label}</li>`;
   }).join('');
   if(!vis.size)list.innerHTML='<li class="empty">No moments match this filter.</li>';
 }
