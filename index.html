@@ -100,14 +100,16 @@
      and a matching tinted label box. */
   /* Two shared rows across all groups (bands, then labels) so every band and every label lines up exactly */
   .plants{display:grid;grid-auto-flow:column;grid-template-rows:1fr auto;justify-content:start}
-  .group{--g-bg:transparent;display:grid;grid-row:span 2;grid-template-rows:subgrid}
-  .group-night{--g-bg:#e6ebf9}
-  .group-morning{--g-bg:#fdf8e6}
-  .group-afternoon{--g-bg:#fdf0e8}
-  .group-evening{--g-bg:#ebf3fd}
-  .group-none{--g-bg:#f6f6f6}
-  .group-plants{display:flex;list-style:none;margin:0;padding:8px 12px 0;background:var(--g-bg)}
-  .group-label{margin:6px 0 0;padding:6px 12px;background:var(--g-bg);font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .group{display:grid;grid-row:span 2;grid-template-rows:subgrid}
+  /* Pixel grass at the foot of the plants, tinted by part of day (dark base, mid, light tips) */
+  .group{--grass-d:#3f7a2e;--grass:#5f9e3c;--grass-l:#9ccc65}
+  .group-night{--grass-d:#1f4a4a;--grass:#2f6b62;--grass-l:#5a9a86}
+  .group-morning{--grass-d:#4f8a2a;--grass:#78b441;--grass-l:#b8dc6c}
+  .group-afternoon{--grass-d:#6a7f24;--grass:#97a83a;--grass-l:#d4c862}
+  .group-evening{--grass-d:#3a4f45;--grass:#5a7058;--grass-l:#a08a9a}
+  .group-none{--grass-d:#6b7268;--grass:#8d958a;--grass-l:#b9bfb4}
+  .group-plants{display:flex;list-style:none;margin:0;padding:8px 12px 0}
+  .group-label{margin:6px 0 0;padding:6px 12px;font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
   .group-range{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
   .no-label .group-plants{padding:8px 0 0}
   .plant{display:flex;flex-direction:column;align-items:center;width:124px;padding:0 4px 10px;text-decoration:none;color:var(--ink);border-radius:10px}
@@ -605,6 +607,7 @@ function plantSVGh(e){                 // phone: same plant turned sideways (ste
   const delay=x=>(x/HW*GROW_S).toFixed(2);
   const sway=(-(rnd(7)*6.5)).toFixed(2);
   return `<svg class="hsvg" viewBox="0 0 ${HW} ${HH}" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false" overflow="visible" shape-rendering="crispEdges">
+    <g class="grass">${grassPix(e,-2,HH+2,0,true,false)}</g>
     <g class="ground">${fallen(e,0,cy,true)}</g>
     <g class="sway" style="animation-delay:${sway}s">
       <g class="grow-clip">
@@ -612,9 +615,10 @@ function plantSVGh(e){                 // phone: same plant turned sideways (ste
         <g fill="var(--stem-light)">${pixCurve([P0[0],P0[1]-CELL],[P1[0],P1[1]-CELL],[P2[0],P2[1]-CELL],CELL,0,.9)}</g>
         ${len>=90?[[.12,-.85],[.28,.85]].map(([t,d])=>{const[x,y]=at(t);return leafPix(x,y,d,CELL)}).join(''):''}
       </g>
-      ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)})"><g class="bloom" style="--d:${delay(b.tx)}s"><g transform="scale(.75)">${head(e._pull,f.fill,f.stroke)}</g></g></g>`).join('')}
-      <g transform="translate(${P2[0].toFixed(1)} ${P2[1].toFixed(1)})"><g class="bloom" style="--d:${(+delay(P2[0])+.05).toFixed(2)}s"><g transform="scale(1.05)">${head(e._pull,f.fill,f.stroke)}</g></g></g>
+      ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)})"><g class="bloom" style="--d:${delay(b.tx)}s"><g transform="scale(.9)">${head(e._pull,f.fill,f.stroke)}</g></g></g>`).join('')}
+      <g transform="translate(${P2[0].toFixed(1)} ${P2[1].toFixed(1)})"><g class="bloom" style="--d:${(+delay(P2[0])+.05).toFixed(2)}s"><g transform="scale(1.25)">${head(e._pull,f.fill,f.stroke)}</g></g></g>
     </g>
+    <g class="grass">${grassPix(e,cy-8,cy+10,0,true,true)}</g>
   </svg>`;
 }
 function renderPhoneScale(){
@@ -679,6 +683,20 @@ function fallen(e,cx,cy,horizontal){
   }
   return out;
 }
+// Pixel grass tuft along the ground line. Desktop: blades rise from y=gy across x0..x1.
+// Phone (horizontal): blades grow right from x=gy across y0..y1. Colors come from the group.
+function grassPix(e,a0,a1,g,horizontal,front){
+  const rnd=rndFor(+e.row+(front?500:0));let back='',mid='',tip='';
+  const px=(u,v)=>{const x=horizontal?v:u,y=horizontal?u:v;return `<rect x="${(x-CELL/2).toFixed(1)}" y="${(y-CELL/2).toFixed(1)}" width="${(CELL+.05).toFixed(2)}" height="${(CELL+.05).toFixed(2)}"/>`};
+  const dir=horizontal?1:-1;
+  for(let i=0,u=snap(a0);u<=a1;i++,u+=CELL){
+    if(front&&rnd(i+300)<.6)continue;                        // front layer: only some blades, over the stem base
+    const r=rnd(i),h=front?2+Math.floor(r*3):(r<.15?8+Math.floor(rnd(i+200)*4):3+Math.floor(r*5));
+    if(!front)back+=px(u,g)+px(u,g-dir*CELL);                 // soil line under the blades
+    for(let k=1;k<=h;k++){const v=g+dir*k*CELL;if(k===h)tip+=px(u,v);else if(k<=h/2)back+=px(u,v);else mid+=px(u,v)}
+  }
+  return `<g fill="var(--grass-d)">${back}</g><g fill="var(--grass)">${mid}</g><g fill="var(--grass-l)">${tip}</g>`;
+}
 // Growth timing: the stem is revealed from its root in pixel steps; each flower pops open
 // when the reveal reaches it (delay = how far along the reveal it sits).
 const GROW_S=.9;
@@ -695,6 +713,7 @@ function plantSVG(e){
   const delay=y=>((H-y)/H*GROW_S).toFixed(2);
   const sway=(-(rnd(7)*6.5)).toFixed(2);
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+    <g class="grass">${grassPix(e,-4,W+4,H,false,false)}</g>
     <g class="ground">${fallen(e,cx,H-CELL/2,false)}</g>
     <g class="sway" style="animation-delay:${sway}s">
       <g class="grow-clip">
@@ -702,9 +721,10 @@ function plantSVG(e){
         <g fill="var(--stem-light)">${pixCurve([P0[0]-CELL,P0[1]],[P1[0]-CELL,P1[1]],[P2[0]-CELL,P2[1]],CELL,0,.9)}</g>
         ${len>=90?[[.13,-Math.PI+.6],[.3,-.6]].map(([t,d])=>{const[x,y]=at(t);return leafPix(x,y,d,CELL)}).join(''):''}
       </g>
-      ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)})"><g class="bloom" style="--d:${delay(b.ty)}s"><g transform="scale(.72)">${head(e._pull,f.fill,f.stroke)}</g></g></g>`).join('')}
-      <g transform="translate(${P2[0].toFixed(1)} ${P2[1].toFixed(1)})"><g class="bloom" style="--d:${(+delay(P2[1])+.05).toFixed(2)}s"><g transform="scale(1.05)">${head(e._pull,f.fill,f.stroke)}</g></g></g>
+      ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)})"><g class="bloom" style="--d:${delay(b.ty)}s"><g transform="scale(.95)">${head(e._pull,f.fill,f.stroke)}</g></g></g>`).join('')}
+      <g transform="translate(${P2[0].toFixed(1)} ${P2[1].toFixed(1)})"><g class="bloom" style="--d:${(+delay(P2[1])+.05).toFixed(2)}s"><g transform="scale(1.4)">${head(e._pull,f.fill,f.stroke)}</g></g></g>
     </g>
+    <g class="grass">${grassPix(e,cx-8,cx+10,H,false,true)}</g>
   </svg>`;
 }
 
