@@ -105,6 +105,8 @@
   .group-afternoon{--g-bg:#fdf0e8}
   .group-evening{--g-bg:#ebf3fd}
   .group-none{--g-bg:#f6f6f6}
+  .group-month-a{--g-bg:#edf4e8}
+  .group-month-b{--g-bg:#f4ecf6}
   .group-plants{display:flex;list-style:none;margin:0;padding:8px 12px 0;background:var(--g-bg)}
   .group-label{margin:6px 0 0;padding:6px 12px;background:var(--g-bg);font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
   .group-range{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
@@ -230,8 +232,8 @@
           <p class="definition"><strong>Play at Northeastern</strong> is a freely chosen, engaging, and repeatable experience of exploring the world through curiosity, movement, imagination, and discovery. It creates enjoyment and connection without requiring a specific goal or productive outcome. Play can emerge in unexpected moments, transform everyday objects into tools for exploration, and allow people to experiment and experience something simply for the joy of doing it. While all play is rewarding, not all rewarding experiences are play; play is distinguished by the freedom to explore, the opportunity for discovery, and the enjoyment of the experience itself.</p>
         </details>
       </div>
-      <nav class="filters" aria-label="Filter and arrange moments">
-        <h2 id="filters-title">Show moments by pull</h2>
+      <nav class="filters" aria-label="Filter and arrange entries">
+        <h2 id="filters-title">Show entries by pull</h2>
         <ul class="chips" id="chips"></ul>
         <h2 id="sort-title" class="sort-title">Arrange by</h2>
         <ul class="chips" id="sort-chips" aria-labelledby="sort-title">
@@ -241,7 +243,7 @@
       </nav>
     </div>
 
-    <details class="key-drop" id="key-drop">
+    <details class="key-drop" id="key-drop" open>
       <summary><span class="key-drop-label">Key</span><span class="key-drop-state" id="key-state"></span><span class="chev" aria-hidden="true"></span></summary>
     <div class="keys">
       <section class="key" aria-labelledby="k-feel">
@@ -255,7 +257,7 @@
       </section>
       <section class="key" aria-labelledby="k-stems">
         <h2 id="k-stems">Stems: people playing</h2>
-        <p class="key-note">Each stem with a flower is one person playing. Groups described without a number show 8 stems. <span class="desk-only">The tallest stem shows how rewarding the moment was.</span><span class="phone-only">The longest stem shows how rewarding the moment was.</span></p>
+        <p class="key-note">Each stem with a flower is one person playing. Groups described without a number show 8 stems. <span class="desk-only">The tallest stem shows how rewarding the entry was.</span><span class="phone-only">The longest stem shows how rewarding the entry was.</span></p>
       </section>
     </div>
     </details>
@@ -364,8 +366,8 @@
     </dialog>
 
     <section class="garden-section" id="garden" aria-labelledby="garden-title" tabindex="-1">
-      <h2 id="garden-title" class="sr-only">Garden of play moments</h2>
-      <p class="sr-only" id="garden-hint">Scroll sideways to see every moment. Tap a plant to open it.</p>
+      <h2 id="garden-title" class="sr-only">Garden of play entries</h2>
+      <p class="sr-only" id="garden-hint">Scroll sideways to see every entry. Tap a plant to open it.</p>
       <div class="garden-scroll" id="garden-scroll" role="region" aria-label="Garden, scrolls sideways" tabindex="0">
         <div class="axis-y" id="axis-y" aria-hidden="true"><span class="axis-title">Rewarding</span></div>
         <div class="garden-inner" id="garden-inner">
@@ -434,7 +436,7 @@ function pullKey(p){
   for(const k of ['curiosity','challenge','gratification','visibility','urgency','community']) if(p.includes(k))return k;
   return'none';
 }
-const FILTERS=[['all','All moments'],['curiosity','Curiosity'],['challenge','Challenge'],['gratification','Gratification'],
+const FILTERS=[['all','All entries'],['curiosity','Curiosity'],['challenge','Challenge'],['gratification','Gratification'],
   ['visibility','Visibility'],['urgency','Urgency'],['community','Community'],['none','Not recorded']];
 
 // ---------- Flower head shapes (centered at 0,0) ----------
@@ -544,7 +546,7 @@ const NAMES={9:'Second-Hand Shopping',23:'Triple-Decker Rice Cake'};
 // Number of stems to draw: the stated count ("About 6" counts as 6);
 // 8 when the entry describes a group without giving a number.
 const peopleCount=row=>{const m=/^(?:About )?(\d+)/.exec(PEOPLE[row]||'');return m?+m[1]:8};
-const nameOf=e=>e.activity||NAMES[e.row]||'Untitled moment';
+const nameOf=e=>e.activity||NAMES[e.row]||'Untitled entry';
 const orNR=v=>v||'Not recorded';
 
 // ---------- Phone: the garden turned sideways ----------
@@ -609,7 +611,18 @@ const DAYPARTS=[
   {key:'evening',label:'Evening',range:'6 PM–12 AM',from:1080,to:1440}
 ];
 function groupsOf(list){
-  if(sortMode!=='time')return[{label:'',range:'',items:list}];
+  if(sortMode==='date'){
+    // Group by month, in date order; alternate two month tints.
+    const months=[],byMonth={};
+    for(const e of list){const k=e.date?e.date.slice(0,7):'none';if(!byMonth[k]){byMonth[k]=[];months.push(k)}byMonth[k].push(e)}
+    return months.map((k,i)=>{
+      const items=byMonth[k];
+      if(k==='none')return{key:'none',label:'Date not recorded',range:'',items};
+      const[y,m]=k.split('-').map(Number),name=new Date(y,m-1,1).toLocaleDateString('en-US',{month:'long'});
+      const days=items.map(e=>+e.date.slice(8,10)),mon=name.slice(0,3);
+      return{key:i%2?'month-b':'month-a',label:name,range:`${mon} ${Math.min(...days)}–${Math.max(...days)}`,items};
+    });
+  }
   const out=DAYPARTS.map(d=>({...d,items:list.filter(e=>e._min!=null&&e._min>=d.from&&e._min<d.to)}));
   const none=list.filter(e=>e._min==null);
   if(none.length)out.push({key:'none',label:'Time not recorded',range:'',items:none});
@@ -633,10 +646,10 @@ function renderGarden(){
   };
   list.innerHTML=groupsOf(entries).map(g=>{
     const shown=g.items.filter(e=>vis.has(e.row)).length;
-    const label=g.label?`<h3 class="group-label">${esc(g.label)} <span class="group-range">${esc(g.range)}${g.range?' · ':''}${shown} ${shown===1?'moment':'moments'}</span></h3>`:'';
+    const label=g.label?`<h3 class="group-label">${esc(g.label)} <span class="group-range">${esc(g.range)}${g.range?' · ':''}${shown} ${shown===1?'entry':'entries'}</span></h3>`:'';
     return `<li class="group ${g.label?'group-'+g.key:'no-label'}"${shown?'':' hidden'}><ol class="group-plants">${g.items.map(plantItem).join('')}</ol>${label}</li>`;
   }).join('');
-  if(!vis.size)list.innerHTML='<li class="empty">No moments match this filter.</li>';
+  if(!vis.size)list.innerHTML='<li class="empty">No entries match this filter.</li>';
 }
 
 function renderGrid(){
@@ -675,7 +688,7 @@ function renderDetail(e){
   }else if(e.photo){
     media=`<img src="${esc(e.photo)}" alt="Photo of ${esc(nameOf(e))}${e.location?', '+esc(e.location):''}">`;
   }else{
-    media=`<div class="no-photo"><span>No photo was submitted for this moment.</span></div>`;
+    media=`<div class="no-photo"><span>No photo was submitted for this entry.</span></div>`;
   }
   const facts=[['When',formatWhen(e)],['Where',orNR(e.location)],['Key tool',orNR(e.key_tool)],['Number of people',PEOPLE[e.row]||'Not recorded'],['Pull',orNR(e.pull),`<svg class="fact-icon" width="28" height="28" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">${head(e._pull,'#e2ddd3','#3a3833',true)}</svg>`],
     ['Feeling',orNR(e.feeling),`<span class="dot fact-icon" style="background:${FEELINGS[e._feel].fill};border-color:${FEELINGS[e._feel].stroke}" aria-hidden="true"></span>`],['Safe because',orNR(e.trust)],['Rewarding',score?`${score} of 10`:'Not rated']];
@@ -692,7 +705,7 @@ function renderDetail(e){
       <dl class="facts">${facts.map(([k,v,icon])=>`<div><dt>${k}</dt><dd>${icon?`<span class="fact-with-icon">${icon}<span>${esc(v)}</span></span>`:esc(v)}</dd></div>`).join('')}</dl>
       ${why?`<figure class="quote"><p>“${esc(why)}”</p><figcaption>Why it was rewarding (${score} of 10)</figcaption></figure>`:''}
       ${notes.length?`<details class="notes"><summary>Full observation notes</summary>${notes.map(([k,v])=>`<h3>${k}</h3><p>${esc(v)}</p>`).join('')}</details>`:''}
-      <nav class="pager" aria-label="Moments">${pager(prev,'← Previous','prev')}${pager(next,'Next moment →','next')}</nav>
+      <nav class="pager" aria-label="Entries">${pager(prev,'← Previous','prev')}${pager(next,'Next entry →','next')}</nav>
     </div>`;
 }
 
@@ -734,16 +747,16 @@ function renderArrangement(){
   const ph=isPhone();
   const tail=ph?'Longer stems were more rewarding (rated 1–10). Scroll down to see them all, and tap a row to open it.'
               :'Taller plants were more rewarding (rated 1–10). Scroll sideways to see them all, and tap a plant to open it.';
-  $('garden-scroll').setAttribute('aria-label',ph?'Garden, one row per moment':'Garden, scrolls sideways');
+  $('garden-scroll').setAttribute('aria-label',ph?'Garden, one row per entry':'Garden, scrolls sideways');
   $('ps-time').textContent=sortMode==='date'?'Date ↓':'Time of day ↓';
   $('phone-axis-start').textContent=sortMode==='date'?first:'12 AM';
   $('phone-axis-end').textContent=sortMode==='date'?last:'11:59 PM';
   if(sortMode==='date'){
     $('axis-start').textContent=first;$('axis-end').textContent=last;$('axis-title').textContent='Date →';
-    $('garden-hint').textContent=`${entries.length} moments, ordered by date from ${first} to ${last}. ${tail}`;
+    $('garden-hint').textContent=`${entries.length} entries, ordered by date from ${first} to ${last}. ${tail}`;
   }else{
     $('axis-start').textContent='12 AM';$('axis-end').textContent='11:59 PM';$('axis-title').textContent='Time of day →';
-    $('garden-hint').textContent=`${entries.length} moments, ordered by time of day from 12 AM to 11:59 PM. ${tail}`;
+    $('garden-hint').textContent=`${entries.length} entries, ordered by time of day from 12 AM to 11:59 PM. ${tail}`;
   }
   document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===sortMode));
 }
@@ -773,7 +786,7 @@ document.addEventListener('click',ev=>{
     pullFilter=chip.dataset.pull;renderKeys();renderGarden();
     if(openRow)renderDetail(byRow[openRow]);
     const n=visibleEntries().length;
-    announce(pullFilter==='all'?`Showing all ${n} moments.`:pullFilter==='none'?`Showing ${n} moment with no pull recorded.`:`Showing ${n} moments pulled by ${PULLS[pullFilter].toLowerCase()}.`);
+    announce(pullFilter==='all'?`Showing all ${n} entries.`:pullFilter==='none'?`Showing ${n} entry with no pull recorded.`:`Showing ${n} entries pulled by ${PULLS[pullFilter].toLowerCase()}.`);
     $('garden-scroll').scrollLeft=0;
     return;
   }
@@ -782,7 +795,7 @@ document.addEventListener('click',ev=>{
     feelingFocus=feelingFocus===kb.dataset.feeling?null:kb.dataset.feeling;
     renderKeys();renderGarden();
     $(`feeling-key`).querySelector(`[data-feeling="${kb.dataset.feeling}"]`).focus();
-    announce(feelingFocus?`Highlighting ${FEELINGS[feelingFocus].label} moments.`:'Highlighting all feelings.');
+    announce(feelingFocus?`Highlighting ${FEELINGS[feelingFocus].label} entries.`:'Highlighting all feelings.');
   }
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&openRow&&!anyPopOpen())location.hash='#garden'});
