@@ -63,7 +63,6 @@
   /* Pull filter chips (top right in sketch) */
   .filters{flex:0 1 auto}
   .filters h2{font-size:.95rem;font-weight:600;margin:0 0 8px}
-  .sort-title{margin-top:16px!important}
   .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
   .chip{font:inherit;font-weight:500;font-size:1rem;min-height:44px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
   .chip[aria-pressed="true"]{background:var(--ink);color:#fff}
@@ -79,7 +78,7 @@
   .key h2{font-size:.95rem;font-weight:700;margin:0 0 6px}
   .key ul{list-style:none;margin:0;padding:0}
   .key li{display:flex;align-items:center;gap:8px;min-height:32px}
-  .key-btn{font:inherit;font-size:.95rem;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px 4px 6px;margin:0 0 2px -6px;border:2px solid transparent;border-radius:8px;background:none;color:var(--ink);cursor:pointer;text-align:left}
+  .key-btn{font:inherit;font-size:.95rem;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px 4px 6px;margin:0 0 8px -6px;border:2px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer;text-align:left}
   .key-btn[aria-pressed="true"]{border-color:var(--ink);font-weight:700}
   .dot{width:18px;height:18px;border-radius:50%;border:2px solid;flex:none}
   .count{color:var(--muted)}
@@ -232,10 +231,8 @@
           <p class="definition"><strong>Play at Northeastern</strong> is a freely chosen, engaging, and repeatable experience of exploring the world through curiosity, movement, imagination, and discovery. It creates enjoyment and connection without requiring a specific goal or productive outcome. Play can emerge in unexpected moments, transform everyday objects into tools for exploration, and allow people to experiment and experience something simply for the joy of doing it. While all play is rewarding, not all rewarding experiences are play; play is distinguished by the freedom to explore, the opportunity for discovery, and the enjoyment of the experience itself.</p>
         </details>
       </div>
-      <nav class="filters" aria-label="Filter and arrange entries">
-        <h2 id="filters-title">Show entries by pull</h2>
-        <ul class="chips" id="chips"></ul>
-        <h2 id="sort-title" class="sort-title">Arrange by</h2>
+      <nav class="filters" aria-label="Arrange entries">
+        <h2 id="sort-title">Arrange by</h2>
         <ul class="chips" id="sort-chips" aria-labelledby="sort-title">
           <li><button type="button" class="chip" data-sort="time" aria-pressed="true">Time of day</button></li>
           <li><button type="button" class="chip" data-sort="date" aria-pressed="false">Date</button></li>
@@ -249,10 +246,9 @@
       <section class="key" aria-labelledby="k-feel">
         <h2 id="k-feel">Flower color: feeling</h2>
         <ul id="feeling-key"></ul>
-        <p class="key-note">Tap a feeling to highlight only those flowers. Tap it again to show all.</p>
       </section>
       <section class="key" aria-labelledby="k-pull">
-        <h2 id="k-pull">Flower shape: pull</h2>
+        <h2 id="k-pull">Flower shape: What pulls people into play</h2>
         <ul id="pull-key"></ul>
       </section>
       <section class="key" aria-labelledby="k-stems">
@@ -436,8 +432,6 @@ function pullKey(p){
   for(const k of ['curiosity','challenge','gratification','visibility','urgency','community']) if(p.includes(k))return k;
   return'none';
 }
-const FILTERS=[['all','All entries'],['curiosity','Curiosity'],['challenge','Challenge'],['gratification','Gratification'],
-  ['visibility','Visibility'],['urgency','Urgency'],['community','Community'],['none','Not recorded']];
 
 // ---------- Flower head shapes (centered at 0,0) ----------
 const pol=(r,a)=>[r*Math.cos(a),r*Math.sin(a)];
@@ -576,7 +570,7 @@ function renderPhoneScale(){
 }
 
 // ---------- State ----------
-let entries=[],byRow={},pullFilter='all',sortMode='time',feelingFocus=null,openRow=null;
+let entries=[],byRow={},pullFilter='all',sortMode='time',feelingFocus=null,pullFocus=null,openRow=null;
 const $=id=>document.getElementById(id);
 
 function visibleEntries(){return entries.filter(e=>pullFilter==='all'||e._pull===pullFilter)}
@@ -634,7 +628,7 @@ function renderGarden(){
     const score=scoreOf(e.row),f=FEELINGS[e._feel];
     const label=`${nameOf(e)}. ${e.time||'Time not recorded'}. Feeling: ${orNR(e.feeling)}. Pull: ${PULLS[e._pull]}. People: ${PEOPLE[e.row]||'Not recorded'}. ${score?`Rated ${score} of 10`:'Not yet rated'}.`;
     const base=e.photo?`<img src="${esc(e.photo)}" alt="" loading="lazy" decoding="async">`:'No photo';
-    const dim=feelingFocus&&e._feel!==feelingFocus?' dim':'';
+    const dim=(feelingFocus&&e._feel!==feelingFocus)||(pullFocus&&e._pull!==pullFocus)?' dim':'';
     const cur=openRow===e.row?' aria-current="true"':'';
     if(isPhone())return `<li${vis.has(e.row)?'':' hidden'}><a class="plant prow${dim}" href="#moment-${e.row}" data-row="${e.row}" aria-label="${esc(label)}"${cur}>
       <span class="ptext"><span class="plant-name">${esc(nameOf(e))}</span><span class="plant-time">${esc(subLabel(e))}</span></span>
@@ -664,14 +658,20 @@ function renderGrid(){
 
 function renderKeys(){
   const counts={};entries.forEach(e=>counts[e._feel]=(counts[e._feel]||0)+1);
-  $('feeling-key').innerHTML=Object.entries(FEELINGS).filter(([k])=>counts[k]).map(([k,f])=>
+  const allDot=`conic-gradient(${Object.entries(FEELINGS).filter(([k])=>counts[k]).map(([,f])=>f.fill).join(',')})`;
+  $('feeling-key').innerHTML=`<li><button type="button" class="key-btn" data-feeling="all" aria-pressed="${!feelingFocus}">
+      <span class="dot" style="background:${allDot};border-color:var(--ink)"></span>All feelings <span class="count">(${entries.length})</span></button></li>`+Object.entries(FEELINGS).filter(([k])=>counts[k]).map(([k,f])=>
     `<li><button type="button" class="key-btn" data-feeling="${k}" aria-pressed="${feelingFocus===k}">
       <span class="dot" style="background:${f.fill};border-color:${f.stroke}"></span>${esc(f.label)} <span class="count">(${counts[k]})</span></button></li>`).join('');
   const pulls=[...new Set(entries.map(e=>e._pull))];
   const order=Object.keys(PULLS).filter(k=>pulls.includes(k));
-  $('pull-key').innerHTML=order.map(k=>`<li><svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true">${head(k,'#e2ddd3','#3a3833',true)}</svg>${esc(PULLS[k])}</li>`).join('');
-  $('key-state').textContent=feelingFocus?`· Highlighting ${FEELINGS[feelingFocus].label}`:'';
-  $('chips').innerHTML=FILTERS.map(([k,l])=>`<li><button type="button" class="chip" data-pull="${k}" aria-pressed="${pullFilter===k}">${l}</button></li>`).join('');
+  const pc={};entries.forEach(e=>pc[e._pull]=(pc[e._pull]||0)+1);
+  const glyph=(k,sz=40)=>`<svg width="${sz}" height="${sz}" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">${head(k,'#e2ddd3','#3a3833',true)}</svg>`;
+  const allGlyph=`<svg width="40" height="40" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">${[['curiosity',-9,-9],['challenge',9,-9],['gratification',-9,9],['urgency',9,9]].map(([k,x,y])=>`<g transform="translate(${x} ${y}) scale(.45)">${head(k,'#e2ddd3','#3a3833',true)}</g>`).join('')}</svg>`;
+  $('pull-key').innerHTML=`<li><button type="button" class="key-btn" data-pullkey="all" aria-pressed="${!pullFocus}">${allGlyph}All pulls <span class="count">(${entries.length})</span></button></li>`+
+    order.map(k=>`<li><button type="button" class="key-btn" data-pullkey="${k}" aria-pressed="${pullFocus===k}">${glyph(k)}${esc(PULLS[k])} <span class="count">(${pc[k]})</span></button></li>`).join('');
+  const st=[feelingFocus&&FEELINGS[feelingFocus].label,pullFocus&&PULLS[pullFocus]].filter(Boolean);
+  $('key-state').textContent=st.length?`· Highlighting ${st.join(' + ')}`:'';
 }
 
 function announce(msg){$('status').textContent=msg}
@@ -781,20 +781,21 @@ document.addEventListener('click',ev=>{
     $('garden-scroll').scrollLeft=0;
     return;
   }
-  const chip=ev.target.closest('.chip');
-  if(chip){
-    pullFilter=chip.dataset.pull;renderKeys();renderGarden();
-    if(openRow)renderDetail(byRow[openRow]);
-    const n=visibleEntries().length;
-    announce(pullFilter==='all'?`Showing all ${n} entries.`:pullFilter==='none'?`Showing ${n} entry with no pull recorded.`:`Showing ${n} entries pulled by ${PULLS[pullFilter].toLowerCase()}.`);
-    $('garden-scroll').scrollLeft=0;
+  const pb=ev.target.closest('[data-pullkey]');
+  if(pb){
+    const k=pb.dataset.pullkey;
+    pullFocus=(k==='all'||pullFocus===k)?null:k;
+    renderKeys();renderGarden();
+    $('pull-key').querySelector(`[data-pullkey="${k}"]`).focus();
+    announce(pullFocus?`Highlighting entries pulled by ${PULLS[pullFocus].toLowerCase()}.`:'Highlighting all pulls.');
     return;
   }
-  const kb=ev.target.closest('.key-btn');
+  const kb=ev.target.closest('[data-feeling]');
   if(kb){
-    feelingFocus=feelingFocus===kb.dataset.feeling?null:kb.dataset.feeling;
+    const k=kb.dataset.feeling;
+    feelingFocus=(k==='all'||feelingFocus===k)?null:k;
     renderKeys();renderGarden();
-    $(`feeling-key`).querySelector(`[data-feeling="${kb.dataset.feeling}"]`).focus();
+    $(`feeling-key`).querySelector(`[data-feeling="${k}"]`).focus();
     announce(feelingFocus?`Highlighting ${FEELINGS[feelingFocus].label} entries.`:'Highlighting all feelings.');
   }
 });
