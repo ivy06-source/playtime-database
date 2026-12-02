@@ -83,13 +83,13 @@
   .baseline{position:absolute;left:0;right:0;border-top:1.5px solid var(--ink);pointer-events:none}
   .plants{display:flex;list-style:none;margin:0;padding:0 8px;position:relative}
   .plants li[hidden]{display:none}
-  .plant{display:flex;flex-direction:column;align-items:center;width:100px;padding:0 4px 10px;text-decoration:none;color:var(--ink);border-radius:10px;transition:opacity .2s}
+  .plant{display:flex;flex-direction:column;align-items:center;width:124px;padding:0 4px 10px;text-decoration:none;color:var(--ink);border-radius:10px;transition:opacity .2s}
   .plant svg{display:block;overflow:visible}
   .plant[aria-current="true"]{background:var(--selected)}
   .plant.dim{opacity:.22}
   .base{position:relative;z-index:1;width:72px;height:64px;clip-path:url(#cushion);overflow:hidden;background:#ddd6c9;margin-top:-4px;flex:none;display:flex;align-items:center;justify-content:center;font-size:.72rem;text-align:center;line-height:1.1;color:var(--muted)}
   .base img{width:100%;height:100%;object-fit:cover;display:block}
-  .plant-name{margin-top:8px;font-size:.9rem;font-weight:600;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:92px}
+  .plant-name{margin-top:8px;font-size:.9rem;font-weight:600;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:112px}
   .plant-time{font-size:.8rem;color:var(--muted);text-align:center}
   .axis-x-ends{display:flex;justify-content:space-between;padding:6px 8px 0;font-size:.85rem;color:var(--muted)}
   .axis-x-title{text-align:center;font-size:1.25rem;font-weight:700;margin:10px 0 0}
@@ -165,6 +165,10 @@
       <section class="key" aria-labelledby="k-pull">
         <h2 id="k-pull">Flower shape: pull</h2>
         <ul id="pull-key"></ul>
+      </section>
+      <section class="key" aria-labelledby="k-stems">
+        <h2 id="k-stems">Stems: people playing</h2>
+        <p class="key-note">Each stem with a flower is one person playing. Groups described without a number show 8 stems. The tallest stem shows how rewarding the moment was.</p>
       </section>
     </div>
 
@@ -271,7 +275,7 @@ function head(kind,fill,stroke,outline){
 }
 
 // ---------- Geometry ----------
-const H=360, STEP=32, W=92, SPROUT=30;
+const H=360, STEP=32, W=116, SPROUT=30;
 const stemLen=score=>score?score*STEP:SPROUT;
 
 // ---------- Ratings (browser only) ----------
@@ -340,6 +344,9 @@ const PEOPLE={2:'3',3:'4',4:'2',5:'1',6:'11',7:'2',8:'1',9:'About 10',10:'2',11:
   33:'4',34:'1',35:'A stadium crowd (number not given)',36:'4',37:'2',38:'1',39:'About 6',40:'2',41:'2',42:'8'};
 // Names the author gave to the two entries with no activity title in the CSV.
 const NAMES={9:'Second-Hand Shopping',23:'Triple-Decker Rice Cake'};
+// Number of stems to draw: the stated count ("About 6" counts as 6);
+// 8 when the entry describes a group without giving a number.
+const peopleCount=row=>{const m=/^(?:About )?(\d+)/.exec(PEOPLE[row]||'');return m?+m[1]:8};
 const nameOf=e=>e.activity||NAMES[e.row]||'Untitled moment';
 const orNR=v=>v||'Not recorded';
 
@@ -349,17 +356,27 @@ const $=id=>document.getElementById(id);
 
 function visibleEntries(){return entries.filter(e=>pullFilter==='all'||e._pull===pullFilter)}
 
+// One stem with a flower per person playing. The tallest stem shows the rating;
+// the others fan out lower so the top height still reads clearly.
 function plantSVG(e){
-  const score=scoreOf(e.row),len=stemLen(score),cx=W/2,f=FEELINGS[e._feel];
-  // Gentle, repeatable lean per entry so stems curve like the reference.
-  const lean=score?((+e.row*37)%25)-12:((+e.row*37)%7)-3;
-  const P0=[cx,H],P1=[cx-lean*.4,H-len*.55],P2=[cx+lean,H-len];
-  const[tx,ty]=P2;
-  const rings=score?[22,30,38].map(r=>`<circle cx="${tx}" cy="${ty}" r="${r}" fill="none" stroke="var(--ring)" stroke-width="1"/>`).join(''):'';
+  const score=scoreOf(e.row),len=stemLen(score),cx=W/2,f=FEELINGS[e._feel],n=peopleCount(e.row);
+  const rnd=k=>{const x=Math.sin(+e.row*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};
+  const lean=((+e.row*37)%25)-12;
+  const stems=[{tx:cx+lean,ty:H-len,main:true}];
+  for(let i=1;i<n;i++){
+    const side=i%2?-1:1,spread=Math.ceil(i/2)/Math.ceil((n-1)/2||1);
+    const tx=cx+side*(10+spread*(W/2-14))+(rnd(i)-.5)*8;
+    const ty=H-len*(.42+.42*rnd(i+50))-6;
+    stems.push({tx,ty});
+  }
+  const curve=s=>{const P1=[cx+(s.tx-cx)*.15,H-(H-s.ty)*.55];return`M${cx},${H} Q${P1[0].toFixed(1)},${P1[1].toFixed(1)} ${s.tx.toFixed(1)},${s.ty.toFixed(1)}`};
+  const m=stems[0];
+  const rings=[22,30,38].map(r=>`<circle cx="${m.tx}" cy="${m.ty}" r="${r}" fill="none" stroke="var(--ring)" stroke-width="1"/>`).join('');
+  const order=[...stems.slice(1),m]; // draw the main flower last so it sits on top
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
     ${rings}
-    <path d="M${P0} Q${P1} ${P2}" fill="none" stroke="var(--stem)" stroke-width="1.6" stroke-linecap="round"/>
-    <g transform="translate(${tx} ${ty}) scale(1.2)">${head(e._pull,f.fill,f.stroke)}</g>
+    ${order.map(s=>`<path d="${curve(s)}" fill="none" stroke="var(--stem)" stroke-width="${s.main?1.6:1.2}" stroke-linecap="round"/>`).join('')}
+    ${order.map(s=>`<g transform="translate(${s.tx.toFixed(1)} ${s.ty.toFixed(1)}) scale(${s.main?1.15:.8})">${head(e._pull,f.fill,f.stroke)}</g>`).join('')}
   </svg>`;
 }
 
@@ -367,7 +384,7 @@ function renderGarden(){
   const list=$('plants'),vis=new Set(visibleEntries().map(e=>e.row));
   list.innerHTML=entries.map(e=>{
     const score=scoreOf(e.row),f=FEELINGS[e._feel];
-    const label=`${nameOf(e)}. ${e.time||'Time not recorded'}. Feeling: ${orNR(e.feeling)}. Pull: ${PULLS[e._pull]}. ${score?`Rated ${score} of 10`:'Not yet rated'}.`;
+    const label=`${nameOf(e)}. ${e.time||'Time not recorded'}. Feeling: ${orNR(e.feeling)}. Pull: ${PULLS[e._pull]}. People: ${PEOPLE[e.row]||'Not recorded'}. ${score?`Rated ${score} of 10`:'Not yet rated'}.`;
     const base=e.photo?`<img src="${esc(e.photo)}" alt="" loading="lazy" decoding="async">`:'No photo';
     const dim=feelingFocus&&e._feel!==feelingFocus?' dim':'';
     const cur=openRow===e.row?' aria-current="true"':'';
