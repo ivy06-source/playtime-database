@@ -97,8 +97,6 @@
   .axis-y-title{margin:0 0 4px;font-size:1.1rem;font-weight:700}
   .axis-y .tick{position:absolute;right:6px;font-size:.85rem;color:var(--muted);transform:translateY(-50%)}
   .garden-inner{position:relative;flex:none}
-  /* Quiet guide line at each rating level, drawn under the plants */
-  .grid-line{position:absolute;left:50px;right:0;height:0;border-top:1px solid rgba(29,29,27,.09);pointer-events:none;z-index:1;left:0}
   .plants .plant{position:relative;z-index:2}
   #plants.snap .plant *{transition:none!important}   /* endless garden: hand-over between copies happens instantly */
   .garden-scroll.looping~.axis-x-ends,.garden-scroll.looping .axis-x-ends,.garden-scroll.looping .phone-axis.end{display:none}   /* no start or end in an endless garden */
@@ -293,7 +291,6 @@
   @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
   .axis-y .tick{color:var(--tick);background:var(--tick-bg);padding:0 5px;border-radius:4px;line-height:1.35;transition:color var(--sky-t) ease,background-color var(--sky-t) ease}
   .scene{--tick-bg:rgba(255,255,255,.78)} html[data-time=night] .scene{--tick-bg:rgba(10,19,48,.78)}
-  .grid-line{border-top-color:var(--gridc)}
   @media(max-width:640px){
     /* Phone: the sky stays behind the screen while the rows scroll past */
     .scene-bg{position:sticky;top:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh}
@@ -321,7 +318,6 @@
     .scene-bg{top:calc(-1 * var(--head,0px));height:calc(368px + var(--lift,0px) + var(--head,0px))}   /* sky reaches the top of the page */
     .scene-ground{top:calc(368px + var(--lift,0px))}
     .axis-y{top:var(--lift,0px);left:8px}
-    .grid-line{margin-top:var(--lift,0px)}
     .axis-y-title{position:absolute;z-index:3;left:12px;top:calc(var(--lift,0px) + 4px);margin:0;padding:0 6px;border-radius:4px;
       font-size:1rem;color:var(--scene-ink);background:var(--tick-bg);pointer-events:none;transition:color var(--sky-t) ease,background-color var(--sky-t) ease}
     .plant-name{color:var(--g-ink,var(--ink));transition:color var(--sky-t) ease}
