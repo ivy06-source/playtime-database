@@ -101,13 +101,14 @@
   /* Two shared rows across all groups (bands, then labels) so every band and every label lines up exactly */
   .plants{display:grid;grid-auto-flow:column;grid-template-rows:1fr auto;justify-content:start}
   .group{display:grid;grid-row:span 2;grid-template-rows:subgrid}
-  /* Pixel grass at the foot of the plants, tinted by part of day (dark base, mid, light tips) */
-  .group{--grass-d:#2f7a2a;--grass:#4fae3a;--grass-l:#9edc5a;--grass-w:#e6f6c8;--tag:#eef8e4}
-  .group-night{--grass-d:#16324a;--grass:#2b5878;--grass-l:#5f93b8;--grass-w:#cfe2f2;--tag:#e6eef7}
-  .group-morning{--grass-d:#2f7a2a;--grass:#4fae3a;--grass-l:#9edc5a;--grass-w:#e6f6c8;--tag:#eef8e4}
-  .group-afternoon{--grass-d:#8a6a10;--grass:#c09a22;--grass-l:#ebd05a;--grass-w:#fbf1c8;--tag:#fcf4dc}
-  .group-evening{--grass-d:#45305e;--grass:#6e5290;--grass-l:#a98bcb;--grass-w:#ebe2f6;--tag:#f1ecf8}
-  .group-none{--grass-d:#555;--grass:#868686;--grass-l:#bcbcbc;--grass-w:#ececec;--tag:#f2f2f2}
+  /* Pixel grass at the foot of the plants: always natural green (dark base, mid, light tips) */
+  .group{--grass-d:#2f7a2a;--grass:#4fae3a;--grass-l:#9edc5a;--grass-w:#e6f6c8;--tag:#eef1ec}
+  /* Label boxes tinted to match each part of day's sky */
+  .group-night{--tag:#e4e8f4}
+  .group-morning{--tag:#e6f1fb}
+  .group-afternoon{--tag:#fdf3d8}
+  .group-evening{--tag:#fce4de}
+  .group-none{--tag:#f2f2f2}
   .group-plants{display:flex;list-style:none;margin:0;padding:8px 12px 0}
   .group-label{margin:6px 0 0;padding:6px 12px;background:var(--tag);border-radius:6px;font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
   .group-range{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
@@ -234,6 +235,62 @@
     .phone-axis.end{margin:8px 0 0 2px}
   }
 
+  /* ---------- Time-of-day environment ----------
+     The sky, light, sun/moon, clouds, stars and page tint follow the part of day of the
+     entry being scrolled past (html[data-time]). Sky colors are kept light enough by day,
+     and dark enough at night, that flower outlines/fills and stems keep 3:1 and text 4.5:1. */
+  :root{--sky-t:1.4s}
+  html{--env-bg:#fff;--ground:#f7f8f4}
+  html[data-time=morning]{--env-bg:#f5f9fd;--ground:#f4f8f1}
+  html[data-time=afternoon]{--env-bg:#f8fbff;--ground:#fbf9f0}
+  html[data-time=evening]{--env-bg:#fcf6f4;--ground:#f9f1ec}
+  html[data-time=night]{--env-bg:#e9ecf5;--ground:#e3e6ef}
+  body{background:var(--env-bg);transition:background-color var(--sky-t) ease}
+  .scene{position:relative;--scene-ink:var(--ink);--scene-muted:var(--muted);--tick:var(--muted);--gridc:rgba(29,29,27,.09)}
+  html[data-time=night] .scene{--tick:#c9d3ec;--gridc:rgba(255,255,255,.12)}
+  .scene .garden-scroll{position:relative;z-index:1}
+  .scene-bg{position:absolute;left:0;right:0;top:0;height:368px;overflow:hidden;pointer-events:none;z-index:0}
+  .scene-ground{position:absolute;left:0;right:0;top:368px;bottom:0;background:var(--ground);transition:background-color var(--sky-t) ease;pointer-events:none}
+  .sky{position:absolute;inset:0;opacity:0;transition:opacity var(--sky-t) ease}
+  /* Each sky carries its own light: a soft glow around the sun (or moon) */
+  .sky-morning{background:radial-gradient(circle at 16% 72%,rgba(255,248,228,.85),rgba(255,248,228,0) 38%),linear-gradient(#d6ebfb,#e8f3fb 55%,#fdf1dc)}
+  .sky-afternoon{background:radial-gradient(circle at 55% 16%,rgba(255,253,236,.9),rgba(255,253,236,0) 40%),linear-gradient(#c4e3fc,#dcefff 50%,#f1f8ff)}
+  .sky-evening{background:radial-gradient(circle at 86% 84%,rgba(255,238,214,.8),rgba(255,238,214,0) 42%),linear-gradient(#e9e0f6,#fadbe7 50%,#fddcbb)}
+  .sky-night{background:radial-gradient(circle at 80% 18%,rgba(130,150,210,.16),rgba(130,150,210,0) 26%),linear-gradient(#0a1330,#101c42 55%,#16244f)}
+  html[data-time=morning] .sky-morning,html[data-time=afternoon] .sky-afternoon,
+  html[data-time=evening] .sky-evening,html[data-time=night] .sky-night{opacity:1}
+  .sun,.moon{position:absolute;width:96px;height:96px;transform:translate(-50%,-50%);transition:left var(--sky-t) ease,top var(--sky-t) ease,opacity var(--sky-t) ease,color var(--sky-t) ease}
+  .sun svg,.moon svg{display:block;width:100%;height:100%}
+  .sun{left:16%;top:72%;color:#ffd877;opacity:1}
+  html[data-time=afternoon] .sun{left:55%;top:16%;color:#ffd23f}
+  html[data-time=evening] .sun{left:86%;top:86%;color:#ff9a52}
+  html[data-time=night] .sun{top:115%;opacity:0}
+  .moon{left:80%;top:60%;opacity:0;color:#f4efd2}
+  html[data-time=night] .moon{top:18%;opacity:1}
+  .cloud{position:absolute;color:var(--cloud,#fff);opacity:var(--cloud-o,.9);transition:color var(--sky-t) ease,opacity var(--sky-t) ease;animation:cloud-drift 38s ease-in-out infinite alternate}
+  .cloud svg{display:block}
+  html[data-time=afternoon]{--cloud:#fff;--cloud-o:1}
+  html[data-time=evening]{--cloud:#fde5ec;--cloud-o:.85}
+  html[data-time=night]{--cloud-o:0}
+  @keyframes cloud-drift{from{transform:translateX(-24px)}to{transform:translateX(36px)}}
+  .stars{position:absolute;inset:0;opacity:0;transition:opacity var(--sky-t) ease}
+  html[data-time=night] .stars{opacity:1}
+  .star{position:absolute;width:3px;height:3px;background:#eef1fa;animation:twinkle 3.2s steps(2,end) infinite}
+  .star.big{width:5px;height:5px;background:#fff7d6}
+  @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+  .axis-y .tick{color:var(--tick);transition:color var(--sky-t) ease}
+  .grid-line{border-top-color:var(--gridc)}
+  @media(max-width:640px){
+    /* Phone: the sky stays behind the screen while the rows scroll past */
+    .scene-bg{position:sticky;top:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh}
+    .scene-ground{display:none}
+    html[data-time=night] .scene{--scene-ink:#eef1fa;--scene-muted:#b9c3df}
+    .scene .prow .plant-name,.scene .ps-time,.scene .ps-title{color:var(--scene-ink);transition:color var(--sky-t) ease}
+    .scene .prow .plant-time,.scene .ps-ticks,.scene .phone-axis{color:var(--scene-muted);transition:color var(--sky-t) ease}
+    .scene .group-label{color:var(--ink)} .scene .group-range{color:var(--muted)}
+    .scene .prow[aria-current="true"]{--scene-ink:var(--ink);--scene-muted:var(--muted)}
+  }
+  @media(prefers-reduced-motion:reduce){.cloud,.star{animation:none}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -361,6 +418,9 @@
       <h2 id="garden-title" class="sr-only">Garden of play entries</h2>
       <p class="sr-only" id="garden-hint">Scroll sideways to see every entry. Tap a plant to open it.</p>
       <p class="axis-y-title" aria-hidden="true">Rewarding ↑</p>
+      <div class="scene" id="scene">
+      <div class="scene-bg" id="scene-bg" aria-hidden="true"></div>
+      <div class="scene-ground" aria-hidden="true"></div>
       <div class="garden-scroll" id="garden-scroll" role="region" aria-label="Garden, scrolls sideways" tabindex="0">
         <div class="garden-inner" id="garden-inner">
           <div class="axis-y" id="axis-y" aria-hidden="true"></div>
@@ -374,6 +434,7 @@
           <p class="phone-axis end phone-only" id="phone-axis-end" aria-hidden="true">11:59 PM</p>
           <div class="axis-x-ends" aria-hidden="true"><span id="axis-start">12 AM</span><span id="axis-end">11:59 PM</span></div>
         </div>
+      </div>
       </div>
       <p class="axis-x-title" id="axis-title" aria-hidden="true">Time of day →</p>
     </section>
@@ -786,7 +847,63 @@ function renderGarden(){
   }).join('');
   if(!vis.size)list.innerHTML='<li class="empty">No entries match this filter.</li>';
   watchGrowth();
+  queueEnv();
 }
+
+// ---------- Time-of-day environment ----------
+// The sky follows the part of day of the entry nearest the reading point: on a laptop the
+// point slides from the left edge to the right edge as the garden scrolls (so the first and
+// last groups can both be reached); on a phone it is a line just above the middle of the
+// screen. Entries with no recorded time keep the current sky.
+function pixDisc(r,cell,fill,cx=0,cy=0,cut){
+  let out='';
+  for(let y=-Math.ceil(r);y<=Math.ceil(r);y++)for(let x=-Math.ceil(r);x<=Math.ceil(r);x++){
+    if(x*x+y*y>r*r)continue;if(cut&&cut(x,y))continue;
+    out+=`<rect x="${(cx+x)*cell}" y="${(cy+y)*cell}" width="${cell}" height="${cell}"/>`;
+  }
+  return `<g fill="${fill}">${out}</g>`;
+}
+function buildScene(){
+  const C=4,vb=`viewBox="-48 -48 96 96" shape-rendering="crispEdges"`;
+  const sun=`<svg ${vb}>${pixDisc(11.5,C,'currentColor',0,0,(x,y)=>x*x+y*y<=8.2*8.2)}`.replace('<g fill="currentColor"','<g fill="currentColor" opacity=".18"')
+    +pixDisc(8.2,C,'currentColor',0,0,(x,y)=>x*x+y*y<=6.6*6.6).replace('<g fill="currentColor"','<g fill="currentColor" opacity=".35"')
+    +pixDisc(6.6,C,'currentColor')+pixDisc(2.2,C,'rgba(255,255,255,.45)',-2,-2)+'</svg>';
+  const moon=`<svg ${vb}>`+pixDisc(9,C,'currentColor').replace('<g fill="currentColor"','<g fill="currentColor" opacity=".12"')
+    +pixDisc(6.2,C,'currentColor',0,0,(x,y)=>(x-3)**2+(y+2)**2<=4.8*4.8)+'</svg>';
+  const cloudSVG=(w)=>{                       // pixel cloud: a few overlapping puffs, flat bottom
+    const puffs=[[0,0,3.2],[4,-1.6,4.2],[8.5,-.4,3.6],[12,.4,2.8]].slice(0,w);let main='',shade='';const seen=new Set();
+    for(const[px,py,r]of puffs)for(let y=-5;y<=2;y++)for(let x=-4;x<=16;x++){
+      if((x-px)**2+(y-py)**2>r*r||y>1.5)continue;const k=x+','+y;if(seen.has(k))continue;seen.add(k);
+      const rect=`<rect x="${(x+4)*C}" y="${(y+5)*C}" width="${C}" height="${C}"/>`;
+      if(y>=1)shade+=rect;else main+=rect;
+    }
+    return `<svg width="${21*C}" height="${7*C}" viewBox="0 0 ${21*C} ${7*C}" shape-rendering="crispEdges"><g fill="currentColor">${main}</g><g fill="currentColor" opacity=".7">${shade}</g></svg>`;
+  };
+  const clouds=[[8,14,4,0],[38,30,3,-9],[64,10,4,-17],[84,40,2,-26]].map(([l,t,w,d])=>`<div class="cloud" style="left:${l}%;top:${t}%;animation-delay:${d}s">${cloudSVG(w)}</div>`).join('');
+  let stars='';for(let i=0;i<46;i++){const r=rndFor(1000+i);stars+=`<span class="star${r(3)<.15?' big':''}" style="left:${(r(1)*98).toFixed(1)}%;top:${(r(2)*78).toFixed(1)}%;animation-delay:${(-r(4)*3.2).toFixed(2)}s"></span>`}
+  $('scene-bg').innerHTML=['morning','afternoon','evening','night'].map(k=>`<div class="sky sky-${k}"></div>`).join('')
+    +`<div class="stars">${stars}</div>${clouds}<div class="sun">${sun}</div><div class="moon">${moon}</div>`;
+}
+let envKey=null,envRaf=0;
+function updateEnv(){
+  envRaf=0;
+  const ph=isPhone(),sc=$('garden-scroll');
+  const items=[...document.querySelectorAll('#plants .group:not([hidden]) li:not([hidden]) > .plant')];
+  let ref;
+  if(ph)ref=innerHeight*.45;
+  else{const r=sc.getBoundingClientRect(),max=sc.scrollWidth-sc.clientWidth;ref=r.left+(max>0?r.width*sc.scrollLeft/max:r.width/2)}
+  const keyOf=a=>(/\bgroup-(night|morning|afternoon|evening|none)\b/.exec(a.closest('.group').className)||[])[1];
+  let best=null,bd=Infinity;
+  for(const a of items){
+    const r=a.getBoundingClientRect();if(!r.width||!r.height)continue;
+    if(keyOf(a)==='none')continue;                                   // no time recorded: keep the current sky
+    const d=Math.abs((ph?r.top+r.height/2:r.left+r.width/2)-ref);
+    if(d<bd){bd=d;best=a}
+  }
+  const key=best&&keyOf(best);
+  if(key&&key!==envKey){envKey=key;document.documentElement.dataset.time=key}
+}
+const queueEnv=()=>{if(!envRaf)envRaf=requestAnimationFrame(updateEnv)};
 
 // ---------- Growing animation ----------
 // A plant grows each time it scrolls into view (left or right, up or down) and resets
@@ -959,6 +1076,10 @@ document.addEventListener('click',ev=>{
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&openRow&&!anyPopOpen())location.hash='#garden'});
 window.addEventListener('hashchange',route);
 phoneMQ.addEventListener('change',()=>{if(!entries.length)return;renderArrangement();renderGarden()});
+buildScene();
+$('garden-scroll').addEventListener('scroll',queueEnv,{passive:true});
+window.addEventListener('scroll',queueEnv,{passive:true});
+window.addEventListener('resize',queueEnv);
 
 
 // ---------- Load ----------
