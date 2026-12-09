@@ -72,9 +72,9 @@
   .chev{margin-left:auto;width:12px;height:12px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg) translate(-3px,-3px);flex:none;margin-right:6px}
   .key-drop[open] .chev{transform:rotate(-135deg) translate(-3px,-3px)}
   /* Key button (top right, stays in view) and the key pop-up it opens */
-  .info-btn{position:fixed;top:14px;right:14px;z-index:20;width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.55);
-    background:#2f3d4b;color:#fff;font:700 1.5rem/1 Manrope,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-  .info-btn.on::after{content:"";position:absolute;top:1px;right:1px;width:13px;height:13px;border-radius:50%;background:#e0582f;border:2px solid #fff}   /* a filter is on */
+  .info-btn{position:fixed;top:14px;right:14px;z-index:20;min-height:48px;padding:0 18px 0 14px;border-radius:999px;border:1px solid var(--line);
+    background:#fbf7ec;color:var(--ink);font:600 1.05rem/1 Manrope,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .info-btn.on::after{content:"";position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:#e0582f;border:2px solid #fff}   /* a filter is on */
   .key-pop{width:min(980px,calc(100vw - 32px))}
   .key-pop .pop-head h2{font-weight:700}
   .key-pop .keys{padding:4px 18px 20px}
@@ -308,7 +308,7 @@
 <body>
 <a class="skip" href="#garden">Skip to the garden</a>
 
-<button type="button" class="info-btn" id="key-btn" data-pop="key-pop" aria-haspopup="dialog" aria-label="Key">i</button>
+<button type="button" class="info-btn" id="key-btn" data-pop="key-pop" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11" y="10.5" width="2" height="7" rx="1" fill="currentColor"/><circle cx="12" cy="7.3" r="1.3" fill="currentColor"/></svg><span id="key-btn-label">Key</span></button>
 <div class="layout" id="layout">
   <main id="home">
     <div class="intro">
@@ -1034,7 +1034,7 @@ function renderKeys(){
   const st=[feelingFocus&&FEELINGS[feelingFocus].label,pullFocus&&PULLS[pullFocus]].filter(Boolean);
   $('key-state').textContent=st.length?`· Showing ${st.join(' + ')} (${visibleEntries().length})`:'';
   $('key-btn').classList.toggle('on',st.length>0);
-  $('key-btn').setAttribute('aria-label',st.length?`Key. Filter on: showing ${st.join(' and ')}`:'Key');
+  if(st.length)$('key-btn').setAttribute('aria-label',`Key. Filter on: showing ${st.join(' and ')}`);else $('key-btn').removeAttribute('aria-label');
 }
 
 function announce(msg){$('status').textContent=msg}
