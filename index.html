@@ -82,7 +82,7 @@
   @media(min-width:900px){.keys{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(200px,260px);gap:16px 32px}}
   .key h2{font-size:.95rem;font-weight:700;margin:0 0 6px}
   .where-key{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-  .where-key li{display:flex;align-items:center;gap:10px;font-size:.95rem}
+  .where-key{gap:8px}
   .where-key svg{flex:none}
   .key ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}  /* buttons wrap into rows */
   .key li{display:flex;align-items:center}
@@ -752,11 +752,13 @@ function renderPhoneScale(){
 }
 
 // ---------- State ----------
-let entries=[],byRow={},feelingFocus=null,pullFocus=null,openRow=null;
+let entries=[],byRow={},feelingFocus=null,pullFocus=null,campusFocus=null,settingFocus=null,openRow=null;   // campusFocus: 'on'|'off', settingFocus: 'out'|'in'
 const $=id=>document.getElementById(id);
 
 // Feeling and pull choices in the key hide entries that don't match (both can be combined).
-function visibleEntries(){return entries.filter(e=>(!feelingFocus||e._feel===feelingFocus)&&(!pullFocus||e._pull===pullFocus))}
+function visibleEntries(){return entries.filter(e=>(!feelingFocus||e._feel===feelingFocus)&&(!pullFocus||e._pull===pullFocus)
+  &&(!campusFocus||(campusFocus==='on')===onCampus(e))&&(!settingFocus||(settingFocus==='out')===outside(e)))}
+const CAMPUS_LABEL={on:'At Northeastern',off:'Off campus'},SETTING_LABEL={out:'Outside',in:'Inside'};
 
 // One main stem rises to the top flower (its height shows how rewarding the entry was).
 // Side branches split off along it in left/right pairs; each branch ends in one flower,
@@ -1091,12 +1093,13 @@ function renderWhereKey(){
   const g='#b8b2a6',st='#5c5850',n=k=>entries.filter(k).length;
   const fl=sc=>`<svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><g transform="scale(${sc})">${head('curiosity',g,st)}</g></svg>`;
   const lf=pal=>`<svg width="44" height="30" viewBox="0 -15 44 30" aria-hidden="true" focusable="false" shape-rendering="crispEdges">${leafPix(4,0,0,1.8,pal)}</svg>`;
+  const btn=(kind,val,pressed,icon,text,count)=>`<li><button type="button" class="key-btn" data-where="${kind}:${val}" aria-pressed="${pressed}">${icon}<span>${text} <span class="count">(${count})</span></span></button></li>`;
   $('size-key').innerHTML=
-    `<li>${fl(1.1)}<span>Big: play happened at Northeastern <span class="count">(${n(onCampus)})</span></span></li>`+
-    `<li>${fl(.7)}<span>Small: play happened off campus <span class="count">(${n(e=>!onCampus(e))})</span></span></li>`;
+    btn('campus','on',campusFocus==='on',fl(1.1),'Big: play happened at Northeastern',n(onCampus))+
+    btn('campus','off',campusFocus==='off',fl(.7),'Small: play happened off campus',n(e=>!onCampus(e)));
   $('leaf-key').innerHTML=
-    `<li>${lf(LEAF.out)}<span>Orange-green: play happened outside <span class="count">(${n(outside)})</span></span></li>`+
-    `<li>${lf(LEAF.in)}<span>Blue-green: play happened inside <span class="count">(${n(e=>!outside(e))})</span></span></li>`;
+    btn('setting','out',settingFocus==='out',lf(LEAF.out),'Orange-green: play happened outside',n(outside))+
+    btn('setting','in',settingFocus==='in',lf(LEAF.in),'Blue-green: play happened inside',n(e=>!outside(e)));
 }
 function renderKeys(){
   renderWhereKey();
@@ -1113,7 +1116,7 @@ function renderKeys(){
   const allGlyph=`<svg width="30" height="30" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">${[['curiosity',-9,-9],['challenge',9,-9],['gratification',-9,9],['urgency',9,9]].map(([k,x,y])=>`<g transform="translate(${x} ${y}) scale(.45)">${head(k,'#e2ddd3','#3a3833',true)}</g>`).join('')}</svg>`;
   $('pull-key').innerHTML=`<li><button type="button" class="key-btn" data-pullkey="all" aria-pressed="${!pullFocus}">${allGlyph}All pulls <span class="count">(${entries.length})</span></button></li>`+
     order.map(k=>`<li><button type="button" class="key-btn" data-pullkey="${k}" aria-pressed="${pullFocus===k}">${glyph(k)}${esc(PULLS[k])} <span class="count">(${pc[k]})</span></button></li>`).join('');
-  const st=[feelingFocus&&FEELINGS[feelingFocus].label,pullFocus&&PULLS[pullFocus]].filter(Boolean);
+  const st=[feelingFocus&&FEELINGS[feelingFocus].label,pullFocus&&PULLS[pullFocus],campusFocus&&CAMPUS_LABEL[campusFocus],settingFocus&&SETTING_LABEL[settingFocus]].filter(Boolean);
   $('key-state').textContent=st.length?`· Showing ${st.join(' + ')} (${visibleEntries().length})`:'';
   $('key-btn').classList.toggle('on',st.length>0);
   if(st.length)$('key-btn').setAttribute('aria-label',`Key. Filter on: showing ${st.join(' and ')}`);else $('key-btn').removeAttribute('aria-label');
@@ -1121,7 +1124,7 @@ function renderKeys(){
 
 function announce(msg){$('status').textContent=msg}
 function filterMessage(){
-  const n=visibleEntries().length,parts=[feelingFocus&&FEELINGS[feelingFocus].label,pullFocus&&`pulled by ${PULLS[pullFocus].toLowerCase()}`].filter(Boolean);
+  const n=visibleEntries().length,parts=[feelingFocus&&FEELINGS[feelingFocus].label,pullFocus&&`pulled by ${PULLS[pullFocus].toLowerCase()}`,campusFocus&&CAMPUS_LABEL[campusFocus].toLowerCase(),settingFocus&&SETTING_LABEL[settingFocus].toLowerCase()].filter(Boolean);
   return parts.length?`Showing ${n} ${n===1?'entry':'entries'}: ${parts.join(', ')}.`:`Showing all ${n} entries.`;
 }
 
@@ -1212,6 +1215,15 @@ document.addEventListener('click',ev=>{
     pullFocus=(k==='all'||pullFocus===k)?null:k;
     renderKeys();renderGarden();if(openRow)renderDetail(byRow[openRow]);resetLoop();
     $('pull-key').querySelector(`[data-pullkey="${k}"]`).focus();
+    announce(filterMessage());
+    return;
+  }
+  const wb=ev.target.closest('[data-where]');
+  if(wb){                                   // flower size / leaf color: tap to select, tap again to unselect
+    const [kind,val]=wb.dataset.where.split(':');
+    if(kind==='campus')campusFocus=campusFocus===val?null:val;else settingFocus=settingFocus===val?null:val;
+    renderKeys();renderGarden();if(openRow)renderDetail(byRow[openRow]);resetLoop();
+    document.querySelector(`[data-where="${kind}:${val}"]`).focus();
     announce(filterMessage());
     return;
   }
