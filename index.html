@@ -264,7 +264,9 @@
   .scene .garden-scroll{position:relative;z-index:1}
   .scene-bg{position:absolute;left:0;right:0;top:0;height:368px;overflow:hidden;pointer-events:none;z-index:0}
   .scene-ground{position:absolute;left:0;right:0;top:368px;bottom:0;background:var(--ground);transition:background-color var(--sky-t) ease;pointer-events:none}
-  .sky{position:absolute;inset:0;opacity:0;transition:opacity var(--sky-t) ease}
+  .scene-bg{--skyh:368px}
+  .sky{position:absolute;left:0;right:0;top:0;height:var(--skyh);opacity:0;transition:opacity var(--sky-t) ease}
+  .deco{position:absolute;left:0;right:0;top:0;height:var(--skyh)}
   /* Each sky carries its own light: a soft glow around the sun (or moon) */
   .sky-morning{background:radial-gradient(circle at 16% 72%,rgba(255,248,228,.85),rgba(255,248,228,0) 38%),linear-gradient(#d6ebfb,#e8f3fb 55%,#fdf1dc)}
   .sky-afternoon{background:radial-gradient(circle at 55% 16%,rgba(255,253,236,.9),rgba(255,253,236,0) 40%),linear-gradient(#c4e3fc,#dcefff 50%,#f1f8ff)}
@@ -272,13 +274,13 @@
   .sky-night{background:radial-gradient(circle at 80% 18%,rgba(130,150,210,.16),rgba(130,150,210,0) 26%),linear-gradient(#0a1330,#101c42 55%,#16244f)}
   html[data-time=morning] .sky-morning,html[data-time=afternoon] .sky-afternoon,
   html[data-time=evening] .sky-evening,html[data-time=night] .sky-night{opacity:1}
-  .sun,.moon{position:absolute;width:96px;height:96px;transform:translate(-50%,-50%);transition:left var(--sky-t) ease,top var(--sky-t) ease,opacity var(--sky-t) ease,color var(--sky-t) ease}
+  .sun,.moon{position:absolute;width:200px;height:200px;transform:translate(-50%,-50%);transition:left var(--sky-t) ease,top var(--sky-t) ease,opacity var(--sky-t) ease,color var(--sky-t) ease}
   .sun svg,.moon svg{display:block;width:100%;height:100%}
   .sun{left:16%;top:72%;color:#ffd877;opacity:1}
   html[data-time=afternoon] .sun{left:55%;top:16%;color:#ffd23f}
   html[data-time=evening] .sun{left:86%;top:86%;color:#ff9a52}
   html[data-time=night] .sun{top:115%;opacity:0}
-  .moon{left:80%;top:60%;opacity:0;color:#f4efd2}
+  .moon{left:80%;top:60%;opacity:0;color:#f4efd2;width:130px;height:130px}
   html[data-time=night] .moon{top:18%;opacity:1}
   .cloud{position:absolute;color:var(--cloud,#fff);opacity:var(--cloud-o,.9);transition:color var(--sky-t) ease,opacity var(--sky-t) ease;animation:cloud-drift 38s ease-in-out infinite alternate}
   .cloud svg{display:block}
@@ -339,7 +341,37 @@
     .scene .phone-scale{padding:0 16px}
     .scene .phone-axis{margin-left:16px}
   }
-  @media(prefers-reduced-motion:reduce){.cloud,.star{animation:none}}
+  /* Land: haze hills on the horizon, the meadow below, rocks and tufts along the bottom */
+  :root{--hill-far:#e3f1dc;--hill-near:#d6ecce;--meadow:#8fcf62;--meadow-d:#74bb4c;--meadow-l:#b3e07e;--daisy:#ffffff;--daisy-c:#f4c63d;
+    --rock:#9c998f;--rock-l:#c2bfb5;--rock-d:#76736a;--leaf-d:#2f7a2a;--leaf:#4fae3a;--leaf-l:#8fd05a;--cloud-s:#dfe9f3;--tuft:#5fa842}
+  html[data-time=evening]{--hill-far:#f3e6dd;--hill-near:#ecdccf;--meadow:#8fbf5c;--meadow-d:#73a649;--meadow-l:#b8d87a;--cloud-s:#efd3dc}
+  html[data-time=night]{--hill-far:#17254a;--hill-near:#121d3b;--meadow:#24502b;--meadow-d:#1c4123;--meadow-l:#33693a;--daisy:#b9c2d8;--daisy-c:#8f8a5a;
+    --rock:#3a4152;--rock-l:#4b5366;--rock-d:#2b3141;--leaf-d:#123019;--leaf:#1b4723;--leaf-l:#2a6332;--tuft:#1a3d21}
+  html[data-time=night] .group{--grass-d:#1b4f22;--grass:#2a7331;--grass-l:#4f9a45;--grass-w:#9fc29a}
+  .land,.fore,.leaves{position:absolute;left:0;display:block}
+  .land{top:calc(var(--skyh) - 120px)}
+  .fore{bottom:0}
+  .leaves{left:auto;right:-40px;top:-24px}
+  .land g,.fore g,.leaves g{transition:fill var(--sky-t) ease}
+  .bfly{position:absolute;animation:bfly-drift 14s ease-in-out infinite alternate;transition:opacity var(--sky-t) ease}
+  .bfly .wings{transform-box:fill-box;transform-origin:center;animation:bfly-flap .5s steps(2,end) infinite}
+  @keyframes bfly-flap{50%{transform:scaleX(.45)}}
+  @keyframes bfly-drift{0%{transform:translate(0,0)}33%{transform:translate(40px,-26px)}66%{transform:translate(90px,8px)}100%{transform:translate(130px,-18px)}}
+  html[data-time=night] .bfly{opacity:0}
+  /* Names on cream labels so they read on any sky or meadow */
+  .pill{display:flex;flex-direction:column;align-items:center;margin-top:6px;padding:4px 10px 5px;background:#fdf8ea;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.18);--g-ink:var(--ink);--g-muted:var(--muted)}
+  .pill .plant-name{margin-top:0}
+  @media(min-width:641px){
+    .scene-bg{--skyh:calc(var(--head,0px) + var(--lift,0px) + 368px);bottom:0;height:auto!important}
+    .scene-ground{display:none}
+    .group-plants,.no-label .group-plants{padding-bottom:64px}
+  }
+  @media(max-width:640px){
+    .scene-bg{--skyh:100%}
+    .land,.fore,.leaves,.bfly{display:none}
+    .sun{width:130px;height:130px}
+  }
+  @media(prefers-reduced-motion:reduce){.cloud,.star,.bfly,.bfly .wings{animation:none}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -890,8 +922,8 @@ function renderGarden(){
       <span class="base" style="border-color:${f.stroke}">${base}</span>${plantSVGh(e)}</a></li>`;
     return `<li${vis.has(e.row)?'':' hidden'}><a class="plant" ${attrs}>
       ${plantSVG(e)}<span class="base" style="border-color:${f.stroke}">${base}</span>
-      <span class="plant-name">${esc(nameOf(e))}</span>
-      <span class="plant-time">${esc(subLabel(e))}</span></a></li>`;
+      <span class="pill"><span class="plant-name">${esc(nameOf(e))}</span>
+      <span class="plant-time">${esc(subLabel(e))}</span></span></a></li>`;
   };
   const groups=groupsOf(entries);
   const copyHTML=c=>groups.map(g=>{
@@ -966,26 +998,67 @@ function pixDisc(r,cell,fill,cx=0,cy=0,cut){
   }
   return `<g fill="${fill}">${out}</g>`;
 }
+function pixLine(x0,y0,x1,y1,cell){   // 1-pixel line between two grid points
+  const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1,seen=new Set();let out='';
+  for(let k=0;k<=n;k++){const x=Math.round(x0+(x1-x0)*k/n),y=Math.round(y0+(y1-y0)*k/n),key=x+','+y;if(seen.has(key))continue;seen.add(key);out+=`<rect x="${x*cell}" y="${y*cell}" width="${cell}" height="${cell}"/>`}
+  return out;
+}
+const LAND_W=3840,HILL=120;   // land drawing is wider than any screen; HILL = haze band above the grass line
 function buildScene(){
-  const C=4,vb=`viewBox="-48 -48 96 96" shape-rendering="crispEdges"`;
-  const sun=`<svg ${vb}>${pixDisc(11.5,C,'currentColor',0,0,(x,y)=>x*x+y*y<=8.2*8.2)}`.replace('<g fill="currentColor"','<g fill="currentColor" opacity=".18"')
-    +pixDisc(8.2,C,'currentColor',0,0,(x,y)=>x*x+y*y<=6.6*6.6).replace('<g fill="currentColor"','<g fill="currentColor" opacity=".35"')
-    +pixDisc(6.6,C,'currentColor')+pixDisc(2.2,C,'rgba(255,255,255,.45)',-2,-2)+'</svg>';
-  const moon=`<svg ${vb}>`+pixDisc(9,C,'currentColor').replace('<g fill="currentColor"','<g fill="currentColor" opacity=".12"')
-    +pixDisc(6.2,C,'currentColor',0,0,(x,y)=>(x-3)**2+(y+2)**2<=4.8*4.8)+'</svg>';
-  const cloudSVG=(w)=>{                       // pixel cloud: a few overlapping puffs, flat bottom
-    const puffs=[[0,0,3.2],[4,-1.6,4.2],[8.5,-.4,3.6],[12,.4,2.8]].slice(0,w);let main='',shade='';const seen=new Set();
-    for(const[px,py,r]of puffs)for(let y=-5;y<=2;y++)for(let x=-4;x<=16;x++){
-      if((x-px)**2+(y-py)**2>r*r||y>1.5)continue;const k=x+','+y;if(seen.has(k))continue;seen.add(k);
-      const rect=`<rect x="${(x+4)*C}" y="${(y+5)*C}" width="${C}" height="${C}"/>`;
-      if(y>=1)shade+=rect;else main+=rect;
+  const C=5,R=rndFor(4242);let k=0;const r=()=>R(k++);
+  // Sun with pixel rays, two soft glow rings and a highlight
+  let rays='',rays2='';
+  for(let a=0;a<16;a++){const t=a*Math.PI/8,long=a%2===0,r0=12,r1=long?19:16;
+    const ln=pixLine(Math.round(Math.cos(t)*r0),Math.round(Math.sin(t)*r0),Math.round(Math.cos(t)*r1),Math.round(Math.sin(t)*r1),C);if(long)rays+=ln;else rays2+=ln}
+  const sun=`<svg viewBox="-100 -100 200 200" shape-rendering="crispEdges"><g fill="currentColor" opacity=".55">${rays}</g><g fill="currentColor" opacity=".35">${rays2}</g>`
+    +pixDisc(10.5,C,'currentColor',0,0,(x,y)=>x*x+y*y<=8*8).replace('<g fill="currentColor"','<g fill="currentColor" opacity=".3"')
+    +pixDisc(8,C,'currentColor')+pixDisc(2.6,C,'rgba(255,255,255,.5)',-3,-3)+'</svg>';
+  const moon=`<svg viewBox="-48 -48 96 96" shape-rendering="crispEdges">`+pixDisc(9,4,'currentColor').replace('<g fill="currentColor"','<g fill="currentColor" opacity=".12"')
+    +pixDisc(6.2,4,'currentColor',0,0,(x,y)=>(x-3)**2+(y+2)**2<=4.8*4.8)+'</svg>';
+  // Big soft pixel clouds: overlapping puffs, a lighter top and a shaded flat bottom
+  const cloudSVG=(w,cc)=>{
+    const puffs=[[0,0,3.4],[4.2,-2,4.6],[9,-.8,4],[13,.2,3.2],[16.5,.8,2.4]].slice(0,w);let top='',main='',shade='';const seen=new Set();
+    for(const[px,py,rr]of puffs)for(let y=-7;y<=2;y++)for(let x=-4;x<=20;x++){
+      if((x-px)**2+(y-py)**2>rr*rr||y>1.5)continue;const key=x+','+y;if(seen.has(key))continue;seen.add(key);
+      const rect=`<rect x="${(x+4)*cc}" y="${(y+7)*cc}" width="${cc}" height="${cc}"/>`;
+      if(y>=1)shade+=rect;else if((x-px)**2+(y-py+1.2)**2>rr*rr*.75&&y<py)top+=rect;else main+=rect;
     }
-    return `<svg width="${21*C}" height="${7*C}" viewBox="0 0 ${21*C} ${7*C}" shape-rendering="crispEdges"><g fill="currentColor">${main}</g><g fill="currentColor" opacity=".7">${shade}</g></svg>`;
+    return `<svg width="${25*cc}" height="${9*cc}" viewBox="0 0 ${25*cc} ${9*cc}" shape-rendering="crispEdges"><g fill="currentColor">${main}${top}</g><g fill="#fff" opacity=".55">${top}</g><g fill="var(--cloud-s,#dfe9f3)">${shade}</g></svg>`;
   };
-  const clouds=[[8,14,4,0],[38,30,3,-9],[64,10,4,-17],[84,40,2,-26]].map(([l,t,w,d])=>`<div class="cloud" style="left:${l}%;top:${t}%;animation-delay:${d}s">${cloudSVG(w)}</div>`).join('');
-  let stars='';for(let i=0;i<46;i++){const r=rndFor(1000+i);stars+=`<span class="star${r(3)<.15?' big':''}" style="left:${(r(1)*98).toFixed(1)}%;top:${(r(2)*78).toFixed(1)}%;animation-delay:${(-r(4)*3.2).toFixed(2)}s"></span>`}
+  const clouds=[[4,12,5,6,0],[30,30,4,5,-9],[52,8,3,4,-21],[66,24,5,6,-14],[86,12,3,5,-27],[18,52,4,4,-5],[78,48,3,4,-33]]
+    .map(([l,t,w,cc,d])=>`<div class="cloud" style="left:${l}%;top:${t}%;animation-delay:${d}s">${cloudSVG(w,cc)}</div>`).join('');
+  let stars='';for(let i=0;i<70;i++){const q=rndFor(1000+i);stars+=`<span class="star${q(3)<.15?' big':''}" style="left:${(q(1)*98).toFixed(1)}%;top:${(q(2)*80).toFixed(1)}%;animation-delay:${(-q(4)*3.2).toFixed(2)}s"></span>`}
+  // Pixel butterflies drifting over the flowers (daytime)
+  const bfly=`<svg width="28" height="22" viewBox="0 0 14 11" shape-rendering="crispEdges"><g class="wings"><path fill="#7a4a12" d="M1 1h4v1h1v2h-1v1h-3v-1h-1zM8 1h4v3h-1v1h-3v-1h-1v-2h1zM2 6h3v3h-2v-1h-1zM9 6h3v2h-1v1h-2z"/><path fill="#f5a83a" d="M2 2h3v1h1v1h-1v-0h-3zM9 2h3v2h-3v-1h0zM3 7h2v1h-2zM9 7h2v1h-2z"/></g><rect x="6" y="2" width="2" height="7" fill="#3a2a1a"/></svg>`;
+  const flies=[[22,62,0],[58,54,-4],[84,66,-8]].map(([l,t,d])=>`<div class="bfly" style="left:${l}%;top:${t}%;animation-delay:${d}s">${bfly}</div>`).join('');
+  // Land: hazy far hills, nearer hills, then the meadow (with grass texture and daisies) down to the bottom
+  const col=(fn,fill)=>{let out='',run=null;
+    for(let x=0;x<LAND_W;x+=4){const yt=HILL-Math.round(fn(x)/4)*4;if(run&&run.y===yt){run.w+=4;continue}if(run)out+=`<rect x="${run.x}" y="${run.y}" width="${run.w}" height="${HILL+8-run.y}"/>`;run={x,y:yt,w:4}}
+    out+=`<rect x="${run.x}" y="${run.y}" width="${run.w}" height="${HILL+8-run.y}"/>`;return `<g fill="${fill}">${out}</g>`};
+  let tex='',tex2='',daisy='',dc='';
+  for(let i=0;i<1600;i++){const x=Math.floor(r()*LAND_W/4)*4,y=HILL+Math.floor(r()**1.25*90)*4;const t=`<rect x="${x}" y="${y}" width="4" height="${i%5?4:8}"/>`;if(i%3)tex+=t;else tex2+=t}
+  for(let i=0;i<70;i++){const x=Math.floor(r()*LAND_W/4)*4,y=HILL+170+Math.floor(r()*40)*4;
+    daisy+=`<rect x="${x-4}" y="${y}" width="12" height="4"/><rect x="${x}" y="${y-4}" width="4" height="12"/>`;dc+=`<rect x="${x}" y="${y}" width="4" height="4"/>`}
+  const land=`<svg class="land" width="${LAND_W}" height="1600" viewBox="0 0 ${LAND_W} 1600" shape-rendering="crispEdges">`
+    +col(x=>70+26*Math.sin(x*.0045+1.3)+14*Math.sin(x*.013+.4),'var(--hill-far)')
+    +col(x=>34+16*Math.sin(x*.008+2.1)+9*Math.sin(x*.021),'var(--hill-near)')
+    +`<g fill="var(--meadow)"><rect x="0" y="${HILL-4}" width="${LAND_W}" height="1600"/></g><g fill="var(--meadow-d)">${tex}</g><g fill="var(--meadow-l)">${tex2}</g>`
+    +`<g fill="var(--daisy)">${daisy}</g><g fill="var(--daisy-c)">${dc}</g></svg>`;
+  // Foreground along the bottom edge: rocks and darker grass tufts
+  let rocks='',rl='',rd='',tufts='';
+  for(let x0=180;x0<LAND_W;x0+=520+Math.floor(r()*260)){const w=14+Math.floor(r()*8),h=6+Math.floor(r()*3);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const nx=(x-w/2)/(w/2),ny=(y-h)/h;if(nx*nx+ny*ny>1)continue;const rect=`<rect x="${x0+x*4}" y="${64-(h-y)*4}" width="4" height="4"/>`;
+      if(y<2&&x<w*.6)rl+=rect;else if(x>w*.7||y===h-1)rd+=rect;else rocks+=rect}}
+  for(let i=0;i<500;i++){const x=Math.floor(r()*LAND_W/4)*4,h=1+Math.floor(r()*4);tufts+=`<rect x="${x}" y="${64-h*4}" width="4" height="${h*4}"/>`}
+  const fore=`<svg class="fore" width="${LAND_W}" height="64" viewBox="0 0 ${LAND_W} 64" shape-rendering="crispEdges"><g fill="var(--tuft)">${tufts}</g><g fill="var(--rock)">${rocks}</g><g fill="var(--rock-l)">${rl}</g><g fill="var(--rock-d)">${rd}</g></svg>`;
+  // Leafy corner (top right, behind the Key button)
+  let lv={d:'',m:'',l:''};const seenL=new Set();
+  for(let b=0;b<14;b++){const cx=20+Math.floor(r()*36),cy=Math.floor(r()*30),rr=4+r()*5;
+    for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++){if(x*x+y*y>rr*rr)continue;const gx=cx+x,gy=cy+y;if(gx<0||gy<0)continue;const key=gx+','+gy;if(seenL.has(key))continue;
+      if(R(5000+gx*97+gy*31)<.12)continue;seenL.add(key);const t=(y+x*.4)/rr;lv[t<-.35?'l':t>.45?'d':'m']+=`<rect x="${gx*4}" y="${gy*4}" width="4" height="4"/>`}}
+  const leaves=`<svg class="leaves" width="240" height="180" viewBox="0 0 240 180" shape-rendering="crispEdges"><g fill="var(--leaf-d)">${lv.d}</g><g fill="var(--leaf)">${lv.m}</g><g fill="var(--leaf-l)">${lv.l}</g></svg>`;
   $('scene-bg').innerHTML=['morning','afternoon','evening','night'].map(k=>`<div class="sky sky-${k}"></div>`).join('')
-    +`<div class="stars">${stars}</div>${clouds}<div class="sun">${sun}</div><div class="moon">${moon}</div>`;
+    +`<div class="deco"><div class="stars">${stars}</div><div class="sun">${sun}</div>${clouds}<div class="moon">${moon}</div>${flies}</div>${land}${fore}${leaves}`;
 }
 let envKey=null,envRaf=0;
 function updateEnv(){
