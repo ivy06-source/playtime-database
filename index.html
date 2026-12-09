@@ -301,6 +301,39 @@
   }
   /* Part-of-day labels: hidden from view (the sky shows the time of day) but kept as headings for screen readers */
   .plants .group-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  /* ---------- Full-page garden ----------
+     Below the header the garden runs edge to edge and down to the bottom of the window.
+     --lift (set by fitGarden) is the extra sky added above the plants so they stay rooted
+     at the bottom; the sky, guide lines, numbers and ground all move with it. */
+  .layout{padding-bottom:0}
+  .scene{margin:0 -16px}
+  @media(min-width:900px){.scene{margin:0 -24px}}
+  .garden-scroll{border-bottom:0;padding-bottom:0;scrollbar-width:none}
+  .garden-scroll::-webkit-scrollbar{display:none}
+  @media(min-width:641px){
+    .group-plants{padding-top:calc(8px + var(--lift,0px))}
+    .no-label .group-plants{padding-top:calc(8px + var(--lift,0px))}
+    .scene-bg{height:calc(368px + var(--lift,0px))}
+    .scene-ground{top:calc(368px + var(--lift,0px))}
+    .axis-y{top:var(--lift,0px);left:8px}
+    .grid-line{margin-top:var(--lift,0px)}
+    .axis-y-title{position:absolute;z-index:3;left:12px;top:calc(var(--lift,0px) + 4px);margin:0;padding:0 6px;border-radius:4px;
+      font-size:1rem;color:var(--scene-ink);background:var(--tick-bg);pointer-events:none;transition:color var(--sky-t) ease,background-color var(--sky-t) ease}
+    .plant-name{color:var(--g-ink,var(--ink));transition:color var(--sky-t) ease}
+    .plant-time{color:var(--g-muted,var(--muted));transition:color var(--sky-t) ease}
+    .plant[aria-current="true"]{--g-ink:var(--ink);--g-muted:var(--muted)}
+  }
+  /* Ground under the grass: a soft meadow by day, dark earth at night */
+  html[data-time=morning]{--ground:#eaf3df}
+  html[data-time=afternoon]{--ground:#eef4dc}
+  html[data-time=evening]{--ground:#f3ece0}
+  html[data-time=night]{--ground:#1f2a24}
+  html[data-time=night] .scene{--g-ink:#eef1fa;--g-muted:#b9c3df;--scene-ink:#eef1fa}
+  @media(max-width:640px){   /* garden runs edge to edge; its contents keep the 16px side gutter */
+    .scene .group-plants{padding-left:16px;padding-right:16px}
+    .scene .phone-scale{padding:0 16px}
+    .scene .phone-axis{margin-left:16px}
+  }
   @media(prefers-reduced-motion:reduce){.cloud,.star{animation:none}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -428,11 +461,11 @@
     <section class="garden-section" id="garden" aria-labelledby="garden-title" tabindex="-1">
       <h2 id="garden-title" class="sr-only">Garden of play entries</h2>
       <p class="sr-only" id="garden-hint">Scroll sideways to see every entry. Tap a plant to open it.</p>
-      <p class="axis-y-title" aria-hidden="true">Rewarding ↑</p>
       <div class="scene" id="scene">
       <div class="scene-bg" id="scene-bg" aria-hidden="true"></div>
       <div class="scene-ground" aria-hidden="true"></div>
       <div class="axis-y" id="axis-y" aria-hidden="true"></div>
+      <p class="axis-y-title" aria-hidden="true">Rewarding ↑</p>
       <div class="garden-scroll" id="garden-scroll" role="region" aria-label="Garden, scrolls sideways" tabindex="0">
         <div class="garden-inner" id="garden-inner">
           <div class="phone-scale phone-only" aria-hidden="true">
@@ -883,6 +916,7 @@ function renderGarden(){
     sc.scrollLeft=keep>=loopW*.5&&keep<=loopW*1.5?keep:loopW;                 // first time: start at the real copy
   }
   sc.classList.toggle('looping',loopK>1);
+  fitGarden();
   watchGrowth();
   queueEnv();
 }
@@ -1146,6 +1180,24 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&openRow&&!anyPopO
 window.addEventListener('hashchange',route);
 phoneMQ.addEventListener('change',()=>{if(!entries.length)return;renderArrangement();renderGarden()});
 buildScene();
+// Fill the window below the header: add sky above the plants so their roots sit at the bottom.
+function fitGarden(){
+  const sc=$('scene');
+  if(isPhone()){sc.style.removeProperty('--lift');return}
+  const cur=parseFloat(sc.style.getPropertyValue('--lift'))||0;
+  const base=$('garden-scroll').offsetHeight-cur;
+  const top=$('garden').getBoundingClientRect().top+scrollY;
+  sc.style.setProperty('--lift',Math.max(0,Math.floor(innerHeight-top-base))+'px');
+}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(entries.length)fitGarden()});
+let fitRaf=0;window.addEventListener('resize',()=>{if(!fitRaf)fitRaf=requestAnimationFrame(()=>{fitRaf=0;fitGarden();queueEnv()})});
+// No scroll bar on the garden: a normal mouse wheel moves it sideways while the whole garden is in view.
+$('garden-scroll').addEventListener('wheel',ev=>{
+  if(isPhone()||Math.abs(ev.deltaY)<=Math.abs(ev.deltaX))return;
+  const r=$('garden-scroll').getBoundingClientRect();
+  if(r.top<-2||r.bottom>innerHeight+2)return;     // garden partly off screen: let the page scroll first
+  ev.preventDefault();$('garden-scroll').scrollLeft+=ev.deltaY;
+},{passive:false});
 $('garden-scroll').addEventListener('scroll',()=>{loopScroll();queueEnv()},{passive:true});
 window.addEventListener('scroll',()=>{if(isPhone())loopScroll();queueEnv()},{passive:true});
 window.addEventListener('resize',queueEnv);
