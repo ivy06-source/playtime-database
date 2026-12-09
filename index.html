@@ -504,9 +504,13 @@
         <h2 id="k-stems">Flowers: people playing</h2>
         <p class="key-note">Each flower is one person playing. Groups described without a number show 8 flowers. <span class="desk-only">The height of the main stem shows how rewarding the entry was.</span><span class="phone-only">The length of the main stem shows how rewarding the entry was.</span></p>
       </section>
-      <section class="key" aria-labelledby="k-where">
-        <h2 id="k-where">Where: flower size and leaf color</h2>
-        <ul class="where-key" id="where-key"></ul>
+      <section class="key" aria-labelledby="k-size">
+        <h2 id="k-size">Flower size: Where play happened</h2>
+        <ul class="where-key" id="size-key"></ul>
+      </section>
+      <section class="key" aria-labelledby="k-leaf">
+        <h2 id="k-leaf">Leaf color: Inside or outside</h2>
+        <ul class="where-key" id="leaf-key"></ul>
       </section>
     </div>
     </dialog>
@@ -1087,11 +1091,12 @@ function renderWhereKey(){
   const g='#b8b2a6',st='#5c5850',n=k=>entries.filter(k).length;
   const fl=sc=>`<svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><g transform="scale(${sc})">${head('curiosity',g,st)}</g></svg>`;
   const lf=pal=>`<svg width="44" height="30" viewBox="0 -15 44 30" aria-hidden="true" focusable="false" shape-rendering="crispEdges">${leafPix(4,0,0,1.8,pal)}</svg>`;
-  $('where-key').innerHTML=
-    `<li>${fl(1.1)}<span>Big flowers: at Northeastern <span class="count">(${n(onCampus)})</span></span></li>`+
-    `<li>${fl(.7)}<span>Small flowers: off campus <span class="count">(${n(e=>!onCampus(e))})</span></span></li>`+
-    `<li>${lf(LEAF.out)}<span>Orange-green leaves: outside <span class="count">(${n(outside)})</span></span></li>`+
-    `<li>${lf(LEAF.in)}<span>Blue-green leaves: inside <span class="count">(${n(e=>!outside(e))})</span></span></li>`;
+  $('size-key').innerHTML=
+    `<li>${fl(1.1)}<span>Big: play happened at Northeastern <span class="count">(${n(onCampus)})</span></span></li>`+
+    `<li>${fl(.7)}<span>Small: play happened off campus <span class="count">(${n(e=>!onCampus(e))})</span></span></li>`;
+  $('leaf-key').innerHTML=
+    `<li>${lf(LEAF.out)}<span>Orange-green: play happened outside <span class="count">(${n(outside)})</span></span></li>`+
+    `<li>${lf(LEAF.in)}<span>Blue-green: play happened inside <span class="count">(${n(e=>!outside(e))})</span></span></li>`;
 }
 function renderKeys(){
   renderWhereKey();
