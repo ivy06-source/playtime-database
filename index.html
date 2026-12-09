@@ -81,6 +81,9 @@
   .keys{display:flex;flex-wrap:wrap;gap:20px 40px;margin:4px 0 16px}
   @media(min-width:900px){.keys{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(200px,260px);gap:16px 32px}}
   .key h2{font-size:.95rem;font-weight:700;margin:0 0 6px}
+  .where-key{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .where-key li{display:flex;align-items:center;gap:10px;font-size:.95rem}
+  .where-key svg{flex:none}
   .key ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}  /* buttons wrap into rows */
   .key li{display:flex;align-items:center}
   .key-btn{font:inherit;font-size:.95rem;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px 4px 8px;margin:0;border:2px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer;text-align:left}
@@ -501,6 +504,10 @@
         <h2 id="k-stems">Flowers: people playing</h2>
         <p class="key-note">Each flower is one person playing. Groups described without a number show 8 flowers. <span class="desk-only">The height of the main stem shows how rewarding the entry was.</span><span class="phone-only">The length of the main stem shows how rewarding the entry was.</span></p>
       </section>
+      <section class="key" aria-labelledby="k-where">
+        <h2 id="k-where">Where: flower size and leaf color</h2>
+        <ul class="where-key" id="where-key"></ul>
+      </section>
     </div>
     </dialog>
   </main>
@@ -688,6 +695,14 @@ const PEOPLE={2:'3',3:'4',4:'2',5:'1',6:'11',7:'2',8:'1',9:'About 10',10:'2',11:
   23:'2',24:'5',25:'A choir and audience (number not given)',26:'1',27:'Several (number not given)',28:'3',29:'1',30:'2',31:'8',32:'3',
   33:'4',34:'1',35:'A stadium crowd (number not given)',36:'4',37:'2',38:'1',39:'About 6',40:'2',41:'2',42:'8'};
 // Names the author gave to the two entries with no activity title in the CSV.
+// Where each entry happened, sorted from its location text (no field for this in the CSV).
+// Unclear ones were decided by the author: private apartments are off campus; dorms,
+// Lightview and Huntington Ave are at Northeastern; Needham (leaning out of a car) is
+// outside and Brighton (tug-of-war with a dog) is inside.
+const ON_CAMPUS=new Set([2,4,5,9,14,15,17,19,20,22,26,27,28,30,31,32,36,37,39,40,41,42]);   // big flowers
+const OUTSIDE=new Set([4,5,9,10,14,17,18,19,24,27,34,35,40,41]);                             // orange-green leaves
+const onCampus=e=>ON_CAMPUS.has(+e.row),outside=e=>OUTSIDE.has(+e.row);
+const LEAF={out:{d:'#5e6b1d',m:'#9a9a2e',l:'#d6a94a'},in:{d:'#1d5f5a',m:'#2f8f84',l:'#74c7b4'}};
 const NAMES={9:'Second-Hand Shopping',23:'Triple-Decker Rice Cake'};
 // Number of stems to draw: the stated count ("About 6" counts as 6);
 // 8 when the entry describes a group without giving a number.
@@ -720,10 +735,10 @@ function plantSVGh(e){                 // phone: same plant turned sideways (ste
       <g class="grow-clip">
         <g fill="var(--stem-green)">${pixCurve(P0,P1,P2,CELL)}${pixCurve([P0[0],P0[1]+CELL],[P1[0],P1[1]+CELL],[P2[0]-CELL*2,P2[1]+CELL],CELL)}${branches.map(b=>{const c=[b.ax+(b.tx-b.ax)*.15,b.ay+(b.ty-b.ay)*.65];return pixCurve([b.ax,b.ay],c,[b.tx,b.ty],CELL)+pixCurve([b.ax+CELL,b.ay],[c[0]+CELL,c[1]],[b.tx+CELL,b.ty],CELL)}).join('')}</g>
         <g fill="var(--stem-light)">${pixCurve([P0[0],P0[1]-CELL],[P1[0],P1[1]-CELL],[P2[0],P2[1]-CELL],CELL,0,.9)}</g>
-        ${len>=90?[[.12,-.85],[.28,.85]].map(([t,d])=>{const[x,y]=at(t);return leafPix(x,y,d,CELL)}).join(''):''}
+        ${(len>=90?[[.12,-.85],[.28,.85]]:[[.7,-.85]]).map(([t,d])=>{const[x,y]=at(t);return leafPix(x,y,d,CELL,outside(e)?LEAF.out:LEAF.in)}).join('')}
       </g>
-      ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)})"><g class="bloom" style="--d:${delay(b.tx)}s"><g transform="scale(.9)">${head(e._pull,f.fill,f.stroke)}</g></g></g>`).join('')}
-      <g transform="translate(${P2[0].toFixed(1)} ${P2[1].toFixed(1)})"><g class="bloom" style="--d:${(+delay(P2[0])+.05).toFixed(2)}s"><g transform="scale(1.25)">${head(e._pull,f.fill,f.stroke)}</g></g></g>
+      ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)})"><g class="bloom" style="--d:${delay(b.tx)}s"><g transform="scale(${onCampus(e)?.9:.62})">${head(e._pull,f.fill,f.stroke)}</g></g></g>`).join('')}
+      <g transform="translate(${P2[0].toFixed(1)} ${P2[1].toFixed(1)})"><g class="bloom" style="--d:${(+delay(P2[0])+.05).toFixed(2)}s"><g transform="scale(${onCampus(e)?1.25:.85})">${head(e._pull,f.fill,f.stroke)}</g></g></g>
     </g>
     <g class="grass">${grassPix(e,cy-8,cy+10,0,true,true)}</g>
   </svg>`;
@@ -755,7 +770,7 @@ function branchPlan(n){                // where each extra flower's branch attac
 // Pixel helpers: draw a curve as square "pixels" snapped to a grid (staircase like pixel art).
 const CELL=1.8;   // same pixel size as the flowers
 // Shaded pixel leaf growing from (ax,ay) in direction dir: dark edge and vein, light upper half.
-function leafPix(ax,ay,dir,cell){
+function leafPix(ax,ay,dir,cell,pal=LEAF.in){
   const L=9*cell,Wd=3.5*cell,cx=ax+Math.cos(dir)*L,cy=ay+Math.sin(dir)*L,ca=Math.cos(dir),sa=Math.sin(dir);
   let out='';
   for(let gy=Math.floor((cy-L-2)/cell);gy<=Math.ceil((cy+L+2)/cell);gy++)for(let gx=Math.floor((cx-L-2)/cell);gx<=Math.ceil((cx+L+2)/cell);gx++){
@@ -763,7 +778,7 @@ function leafPix(ax,ay,dir,cell){
     const w=1-X*X;if(w<=0||Math.abs(Y)>w**.6)continue;             // pointed at both ends
     const edge=Math.abs(Y)>w**.6*.72,vein=Math.abs(Y)<.16&&X<.85;
     const up=(Y<0)===(Math.cos(dir)>=0);                             // side facing the light
-    const c=edge||vein?'#3d7a2b':up&&Math.abs(Y)>.3?'#9ccc65':'#5f9e3c';
+    const c=edge||vein?pal.d:up&&Math.abs(Y)>.3?pal.l:pal.m;
     out+=`<rect x="${(x-cell/2).toFixed(1)}" y="${(y-cell/2).toFixed(1)}" width="${(cell+.04).toFixed(2)}" height="${(cell+.04).toFixed(2)}" fill="${c}"/>`;
   }
   return out;
@@ -846,10 +861,10 @@ function plantSVG(e){
       <g class="grow-clip">
         <g fill="var(--stem-green)">${pixCurve(P0,P1,P2,CELL)}${pixCurve([P0[0]+CELL,P0[1]],[P1[0]+CELL,P1[1]],[P2[0]+CELL,P2[1]+CELL*2],CELL)}${branches.map(b=>{const c=[b.ax+(b.tx-b.ax)*.65,b.ay-(b.ay-b.ty)*.15];return pixCurve([b.ax,b.ay],c,[b.tx,b.ty],CELL)+pixCurve([b.ax,b.ay+CELL],[c[0],c[1]+CELL],[b.tx,b.ty+CELL],CELL)}).join('')}</g>
         <g fill="var(--stem-light)">${pixCurve([P0[0]-CELL,P0[1]],[P1[0]-CELL,P1[1]],[P2[0]-CELL,P2[1]],CELL,0,.9)}</g>
-        ${len>=90?[[.13,-Math.PI+.6],[.3,-.6]].map(([t,d])=>{const[x,y]=at(t);return leafPix(x,y,d,CELL)}).join(''):''}
+        ${(len>=90?[[.13,-Math.PI+.6],[.3,-.6]]:[[.72,-.6]]).map(([t,d])=>{const[x,y]=at(t);return leafPix(x,y,d,CELL,outside(e)?LEAF.out:LEAF.in)}).join('')}
       </g>
-      ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)})"><g class="bloom" style="--d:${delay(b.ty)}s"><g transform="scale(.95)">${head(e._pull,f.fill,f.stroke)}</g></g></g>`).join('')}
-      <g transform="translate(${P2[0].toFixed(1)} ${P2[1].toFixed(1)})"><g class="bloom" style="--d:${(+delay(P2[1])+.05).toFixed(2)}s"><g transform="scale(1.4)">${head(e._pull,f.fill,f.stroke)}</g></g></g>
+      ${branches.map(b=>`<g transform="translate(${b.tx.toFixed(1)} ${b.ty.toFixed(1)})"><g class="bloom" style="--d:${delay(b.ty)}s"><g transform="scale(${onCampus(e)?.95:.62})">${head(e._pull,f.fill,f.stroke)}</g></g></g>`).join('')}
+      <g transform="translate(${P2[0].toFixed(1)} ${P2[1].toFixed(1)})"><g class="bloom" style="--d:${(+delay(P2[1])+.05).toFixed(2)}s"><g transform="scale(${onCampus(e)?1.4:.9})">${head(e._pull,f.fill,f.stroke)}</g></g></g>
     </g>
     <g class="grass">${grassPix(e,cx-8,cx+10,H,false,true)}</g>
   </svg>`;
@@ -877,7 +892,7 @@ function renderGarden(){
   const list=$('plants'),vis=new Set(visibleEntries().map(e=>e.row)),ph=isPhone(),sc=$('garden-scroll');
   const plantItem=(e,c)=>{
     const score=scoreOf(e.row),f=FEELINGS[e._feel];
-    const label=`${nameOf(e)}. ${e.time||'Time not recorded'}. Feeling: ${orNR(e.feeling)}. Pull: ${PULLS[e._pull]}. People: ${PEOPLE[e.row]||'Not recorded'}. ${score?`Rated ${score} of 10`:'Not yet rated'}.`;
+    const label=`${nameOf(e)}. ${e.time||'Time not recorded'}. Feeling: ${orNR(e.feeling)}. Pull: ${PULLS[e._pull]}. People: ${PEOPLE[e.row]||'Not recorded'}. ${onCampus(e)?'At Northeastern':'Off campus'}, ${outside(e)?'outside':'inside'}. ${score?`Rated ${score} of 10`:'Not yet rated'}.`;
     const base=e.photo?`<img src="${esc(e.photo)}" alt="" loading="lazy" decoding="async">`:'No photo';
     const cur=openRow===e.row?' aria-current="true"':'';
     const attrs=`href="#moment-${e.row}" data-row="${e.row}" data-copy="${c}"${c===REAL?` aria-label="${esc(label)}"`:' tabindex="-1"'}${cur}`;
@@ -1068,7 +1083,18 @@ function renderGrid(){
   }
 }
 
+function renderWhereKey(){
+  const g='#b8b2a6',st='#5c5850',n=k=>entries.filter(k).length;
+  const fl=sc=>`<svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><g transform="scale(${sc})">${head('curiosity',g,st)}</g></svg>`;
+  const lf=pal=>`<svg width="44" height="30" viewBox="0 -15 44 30" aria-hidden="true" focusable="false" shape-rendering="crispEdges">${leafPix(4,0,0,1.8,pal)}</svg>`;
+  $('where-key').innerHTML=
+    `<li>${fl(1.1)}<span>Big flowers: at Northeastern <span class="count">(${n(onCampus)})</span></span></li>`+
+    `<li>${fl(.7)}<span>Small flowers: off campus <span class="count">(${n(e=>!onCampus(e))})</span></span></li>`+
+    `<li>${lf(LEAF.out)}<span>Orange-green leaves: outside <span class="count">(${n(outside)})</span></span></li>`+
+    `<li>${lf(LEAF.in)}<span>Blue-green leaves: inside <span class="count">(${n(e=>!outside(e))})</span></span></li>`;
+}
 function renderKeys(){
+  renderWhereKey();
   const counts={};entries.forEach(e=>counts[e._feel]=(counts[e._feel]||0)+1);
   const allDot=`conic-gradient(${Object.entries(FEELINGS).filter(([k])=>counts[k]).map(([,f])=>f.fill).join(',')})`;
   $('feeling-key').innerHTML=`<li><button type="button" class="key-btn" data-feeling="all" aria-pressed="${!feelingFocus}">
