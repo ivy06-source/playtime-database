@@ -249,10 +249,15 @@
      and dark enough at night, that flower outlines/fills and stems keep 3:1 and text 4.5:1. */
   :root{--sky-t:1.4s}
   html{--env-bg:#fff;--ground:#f7f8f4}
-  html[data-time=morning]{--env-bg:#f5f9fd;--ground:#f4f8f1}
-  html[data-time=afternoon]{--env-bg:#f8fbff;--ground:#fbf9f0}
-  html[data-time=evening]{--env-bg:#fcf6f4;--ground:#f9f1ec}
-  html[data-time=night]{--env-bg:#e9ecf5;--ground:#e3e6ef}
+  /* Page background = the top colour of the sky, so the sky carries on up behind the header */
+  html[data-time=morning]{--env-bg:#d6ebfb;--ground:#f4f8f1}
+  html[data-time=afternoon]{--env-bg:#c4e3fc;--ground:#fbf9f0}
+  html[data-time=evening]{--env-bg:#e9e0f6;--ground:#f9f1ec}
+  html[data-time=night]{--env-bg:#0a1330;--ground:#e3e6ef}
+  .intro{position:relative;z-index:1}   /* header sits on top of the sky */
+  html[data-time=night] .intro{--ink:#eef1fa;--muted:#b9c3df;color:var(--ink)}
+  html[data-time=night] .intro .definition{color:#dfe5f3}
+  .intro h1,.intro .definition{transition:color var(--sky-t) ease}
   body{background:var(--env-bg);transition:background-color var(--sky-t) ease}
   .scene{position:relative;--scene-ink:var(--ink);--scene-muted:var(--muted);--tick:var(--muted);--gridc:rgba(29,29,27,.09)}
   html[data-time=night] .scene{--tick:#c9d3ec;--gridc:rgba(255,255,255,.12)}
@@ -313,7 +318,7 @@
   @media(min-width:641px){
     .group-plants{padding-top:calc(8px + var(--lift,0px))}
     .no-label .group-plants{padding-top:calc(8px + var(--lift,0px))}
-    .scene-bg{height:calc(368px + var(--lift,0px))}
+    .scene-bg{top:calc(-1 * var(--head,0px));height:calc(368px + var(--lift,0px) + var(--head,0px))}   /* sky reaches the top of the page */
     .scene-ground{top:calc(368px + var(--lift,0px))}
     .axis-y{top:var(--lift,0px);left:8px}
     .grid-line{margin-top:var(--lift,0px)}
@@ -1183,13 +1188,15 @@ buildScene();
 // Fill the window below the header: add sky above the plants so their roots sit at the bottom.
 function fitGarden(){
   const sc=$('scene');
-  if(isPhone()){sc.style.removeProperty('--lift');return}
+  if(isPhone()){sc.style.removeProperty('--lift');sc.style.removeProperty('--head');return}
+  sc.style.setProperty('--head',Math.max(0,sc.getBoundingClientRect().top+scrollY)+'px');
   const cur=parseFloat(sc.style.getPropertyValue('--lift'))||0;
   const base=$('garden-scroll').offsetHeight-cur;
   const top=$('garden').getBoundingClientRect().top+scrollY;
   sc.style.setProperty('--lift',Math.max(0,Math.floor(innerHeight-top-base))+'px');
 }
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(entries.length)fitGarden()});
+document.querySelector('.def-drop').addEventListener('toggle',()=>{if(entries.length)fitGarden()});   // definition opened/closed: refit
 let fitRaf=0;window.addEventListener('resize',()=>{if(!fitRaf)fitRaf=requestAnimationFrame(()=>{fitRaf=0;fitGarden();queueEnv()})});
 // No scroll bar on the garden: a normal mouse wheel moves it sideways while the whole garden is in view.
 $('garden-scroll').addEventListener('wheel',ev=>{
