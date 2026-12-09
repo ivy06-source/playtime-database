@@ -1104,17 +1104,14 @@ function renderWhereKey(){
 function renderKeys(){
   renderWhereKey();
   const counts={};entries.forEach(e=>counts[e._feel]=(counts[e._feel]||0)+1);
-  const allDot=`conic-gradient(${Object.entries(FEELINGS).filter(([k])=>counts[k]).map(([,f])=>f.fill).join(',')})`;
-  $('feeling-key').innerHTML=`<li><button type="button" class="key-btn" data-feeling="all" aria-pressed="${!feelingFocus}">
-      <span class="dot" style="background:${allDot};border-color:var(--ink)"></span>All feelings <span class="count">(${entries.length})</span></button></li>`+Object.entries(FEELINGS).filter(([k])=>counts[k]).map(([k,f])=>
+  $('feeling-key').innerHTML=Object.entries(FEELINGS).filter(([k])=>counts[k]).map(([k,f])=>
     `<li><button type="button" class="key-btn" data-feeling="${k}" aria-pressed="${feelingFocus===k}">
       <span class="dot" style="background:${f.fill};border-color:${f.stroke}"></span>${esc(f.label)} <span class="count">(${counts[k]})</span></button></li>`).join('');
   const pulls=[...new Set(entries.map(e=>e._pull))];
   const order=Object.keys(PULLS).filter(k=>pulls.includes(k));
   const pc={};entries.forEach(e=>pc[e._pull]=(pc[e._pull]||0)+1);
   const glyph=(k,sz=28)=>`<svg width="${sz}" height="${sz}" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">${head(k,'#e2ddd3','#3a3833',true)}</svg>`;
-  const allGlyph=`<svg width="30" height="30" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">${[['curiosity',-9,-9],['challenge',9,-9],['gratification',-9,9],['urgency',9,9]].map(([k,x,y])=>`<g transform="translate(${x} ${y}) scale(.45)">${head(k,'#e2ddd3','#3a3833',true)}</g>`).join('')}</svg>`;
-  $('pull-key').innerHTML=`<li><button type="button" class="key-btn" data-pullkey="all" aria-pressed="${!pullFocus}">${allGlyph}All pulls <span class="count">(${entries.length})</span></button></li>`+
+  $('pull-key').innerHTML=
     order.map(k=>`<li><button type="button" class="key-btn" data-pullkey="${k}" aria-pressed="${pullFocus===k}">${glyph(k)}${esc(PULLS[k])} <span class="count">(${pc[k]})</span></button></li>`).join('');
   const st=[feelingFocus&&FEELINGS[feelingFocus].label,pullFocus&&PULLS[pullFocus],campusFocus&&CAMPUS_LABEL[campusFocus],settingFocus&&SETTING_LABEL[settingFocus]].filter(Boolean);
   $('key-state').textContent=st.length?`· Showing ${st.join(' + ')} (${visibleEntries().length})`:'';
