@@ -91,9 +91,10 @@
   .axis-y .tick{position:absolute;right:6px;font-size:.85rem;color:var(--muted);transform:translateY(-50%)}
   .garden-inner{position:relative;flex:none}
   /* Quiet guide line at each rating level, drawn under the plants */
-  .grid-line{position:absolute;left:50px;right:0;height:0;border-top:1px solid rgba(29,29,27,.09);pointer-events:none;z-index:1}
+  .grid-line{position:absolute;left:50px;right:0;height:0;border-top:1px solid rgba(29,29,27,.09);pointer-events:none;z-index:1;left:0}
   .plants .plant{position:relative;z-index:2}
-  @media(min-width:641px){.first-shown .group-plants{padding-left:56px}}  /* room for the 1-10 numbers on the first band */
+  #plants.snap .plant *{transition:none!important}   /* endless garden: hand-over between copies happens instantly */
+  .garden-scroll.looping~.axis-x-ends,.garden-scroll.looping .axis-x-ends{display:none}   /* no start or end in an endless garden */
   .plants{display:flex;list-style:none;margin:0;padding:0 8px 0 0;position:relative}
   .plants li[hidden]{display:none}
   /* Part-of-day bands (from the sketch): a tinted band behind each group's plants
@@ -132,9 +133,9 @@
   .plant.grown .ground{opacity:1}
   .plant .sway{transform-box:fill-box;transform-origin:50% 100%}
   .prow .sway{transform-origin:0% 50%}
-  .plant.grown .sway{animation:plant-sway 6.5s ease-in-out infinite}
+  .plant .sway{animation:plant-sway 6.5s ease-in-out infinite}   /* runs from render (hidden until grown) so every copy sways in step */
   @keyframes plant-sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.1deg)}}
-  @media(prefers-reduced-motion:reduce){.plant.grown .sway{animation:none}}
+  @media(prefers-reduced-motion:reduce){.plant .sway{animation:none}}
   .plant.dim .plant-name,.plant.dim .plant-time{color:var(--muted)}
   .base{position:relative;z-index:1;width:68px;height:68px;border-radius:50%;border:4px solid var(--line);overflow:hidden;background:#ddd6c9;margin-top:-4px;flex:none;display:flex;align-items:center;justify-content:center;font-size:.72rem;text-align:center;line-height:1.1;color:var(--muted)}
   .base img{width:100%;height:100%;object-fit:cover;display:block}
@@ -278,7 +279,8 @@
   .star{position:absolute;width:3px;height:3px;background:#eef1fa;animation:twinkle 3.2s steps(2,end) infinite}
   .star.big{width:5px;height:5px;background:#fff7d6}
   @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
-  .axis-y .tick{color:var(--tick);transition:color var(--sky-t) ease}
+  .axis-y .tick{color:var(--tick);background:var(--tick-bg);padding:0 5px;border-radius:4px;line-height:1.35;transition:color var(--sky-t) ease,background-color var(--sky-t) ease}
+  .scene{--tick-bg:rgba(255,255,255,.78)} html[data-time=night] .scene{--tick-bg:rgba(10,19,48,.78)}
   .grid-line{border-top-color:var(--gridc)}
   @media(max-width:640px){
     /* Phone: the sky stays behind the screen while the rows scroll past */
@@ -421,17 +423,17 @@
       <div class="scene" id="scene">
       <div class="scene-bg" id="scene-bg" aria-hidden="true"></div>
       <div class="scene-ground" aria-hidden="true"></div>
+      <div class="axis-y" id="axis-y" aria-hidden="true"></div>
       <div class="garden-scroll" id="garden-scroll" role="region" aria-label="Garden, scrolls sideways" tabindex="0">
         <div class="garden-inner" id="garden-inner">
-          <div class="axis-y" id="axis-y" aria-hidden="true"></div>
           <div class="phone-scale phone-only" aria-hidden="true">
             <span class="ps-time" id="ps-time">Time of day ↓</span>
             <span class="ps-title">Rewarding →</span>
             <div class="ps-ticks" id="ps-ticks"></div>
           </div>
-          <p class="phone-axis phone-only" id="phone-axis-start" aria-hidden="true">12 AM</p>
+          <p class="phone-axis phone-only" id="phone-axis-start" aria-hidden="true">6 AM</p>
           <ol class="plants" id="plants"></ol>
-          <p class="phone-axis end phone-only" id="phone-axis-end" aria-hidden="true">11:59 PM</p>
+          <p class="phone-axis end phone-only" id="phone-axis-end" aria-hidden="true">5:59 AM</p>
           <div class="axis-x-ends" aria-hidden="true"><span id="axis-start">12 AM</span><span id="axis-end">11:59 PM</span></div>
         </div>
       </div>
@@ -810,11 +812,11 @@ function plantSVG(e){
 }
 
 // Parts of the day used to group the garden when arranged by time of day.
-const DAYPARTS=[
-  {key:'night',label:'Late Night',range:'12–6 AM',from:0,to:360},
+const DAYPARTS=[   // a day that starts in the morning, so the garden loops Morning → Afternoon → Evening → Late Night → Morning
   {key:'morning',label:'Morning',range:'6 AM–12 PM',from:360,to:720},
   {key:'afternoon',label:'Afternoon',range:'12–6 PM',from:720,to:1080},
-  {key:'evening',label:'Evening',range:'6 PM–12 AM',from:1080,to:1440}
+  {key:'evening',label:'Evening',range:'6 PM–12 AM',from:1080,to:1440},
+  {key:'night',label:'Late Night',range:'12–6 AM',from:0,to:360}
 ];
 function groupsOf(list){
   const out=DAYPARTS.map(d=>({...d,items:list.filter(e=>e._min!=null&&e._min>=d.from&&e._min<d.to)}));
@@ -822,32 +824,74 @@ function groupsOf(list){
   if(none.length)out.push({key:'none',label:'Time not recorded',range:'',items:none});
   return out.filter(g=>g.items.length);
 }
+// Endless garden (laptop): the garden is drawn several times side by side. Copy 1 is the
+// real one (read by screen readers and reached with Tab); the others are visual repeats.
+// As you scroll, the view is quietly moved back by exactly one copy's width, so the
+// garden never ends in either direction and the jump can't be seen.
+const REAL=1;let loopK=1,loopW=0;
 function renderGarden(){
-  const list=$('plants'),vis=new Set(visibleEntries().map(e=>e.row));
-  const plantItem=e=>{
+  const list=$('plants'),vis=new Set(visibleEntries().map(e=>e.row)),ph=isPhone(),sc=$('garden-scroll');
+  const plantItem=(e,c)=>{
     const score=scoreOf(e.row),f=FEELINGS[e._feel];
     const label=`${nameOf(e)}. ${e.time||'Time not recorded'}. Feeling: ${orNR(e.feeling)}. Pull: ${PULLS[e._pull]}. People: ${PEOPLE[e.row]||'Not recorded'}. ${score?`Rated ${score} of 10`:'Not yet rated'}.`;
     const base=e.photo?`<img src="${esc(e.photo)}" alt="" loading="lazy" decoding="async">`:'No photo';
-    const dim='';
     const cur=openRow===e.row?' aria-current="true"':'';
-    if(isPhone())return `<li${vis.has(e.row)?'':' hidden'}><a class="plant prow${dim}" href="#moment-${e.row}" data-row="${e.row}" aria-label="${esc(label)}"${cur}>
+    const attrs=`href="#moment-${e.row}" data-row="${e.row}" data-copy="${c}"${c===REAL?` aria-label="${esc(label)}"`:' tabindex="-1"'}${cur}`;
+    if(ph)return `<li${vis.has(e.row)?'':' hidden'}><a class="plant prow" ${attrs}>
       <span class="ptext"><span class="plant-name">${esc(nameOf(e))}</span><span class="plant-time">${esc(subLabel(e))}</span></span>
       <span class="base" style="border-color:${f.stroke}">${base}</span>${plantSVGh(e)}</a></li>`;
-    return `<li${vis.has(e.row)?'':' hidden'}><a class="plant${dim}" href="#moment-${e.row}" data-row="${e.row}" aria-label="${esc(label)}"${cur}>
+    return `<li${vis.has(e.row)?'':' hidden'}><a class="plant" ${attrs}>
       ${plantSVG(e)}<span class="base" style="border-color:${f.stroke}">${base}</span>
       <span class="plant-name">${esc(nameOf(e))}</span>
       <span class="plant-time">${esc(subLabel(e))}</span></a></li>`;
   };
-  let firstDone=false;
-  list.innerHTML=groupsOf(entries).map(g=>{
+  const groups=groupsOf(entries);
+  const copyHTML=c=>groups.map(g=>{
     const shown=g.items.filter(e=>vis.has(e.row)).length;
-    const first=shown&&!firstDone?(firstDone=true,' first-shown'):'';
     const label=g.label?`<h3 class="group-label">${esc(g.label)} <span class="group-range">${esc(g.range)}${g.range?' · ':''}${shown} ${shown===1?'entry':'entries'}</span></h3>`:'';
-    return `<li class="group ${g.label?'group-'+g.key:'no-label'}${first}"${shown?'':' hidden'}><ol class="group-plants">${g.items.map(plantItem).join('')}</ol>${label}</li>`;
+    return `<li class="group ${g.label?'group-'+g.key:'no-label'}"${shown?'':' hidden'}${c===REAL?'':' aria-hidden="true"'}><ol class="group-plants">${g.items.map(e=>plantItem(e,c)).join('')}</ol>${label}</li>`;
   }).join('');
-  if(!vis.size)list.innerHTML='<li class="empty">No entries match this filter.</li>';
+  if(!vis.size){loopK=1;loopW=0;list.innerHTML='<li class="empty">No entries match this filter.</li>'}
+  else if(ph){loopK=1;loopW=0;list.innerHTML=copyHTML(REAL)}
+  else{
+    const est=vis.size*104+groups.filter(g=>g.items.some(e=>vis.has(e.row))).length*24;
+    const wide=Math.max(screen.width||0,innerWidth,sc.clientWidth);           // enough copies for any window size
+    loopK=Math.max(3,Math.ceil(1.5+wide/est)+1);
+    const keep=sc.scrollLeft;
+    list.innerHTML=Array.from({length:loopK},(_,c)=>copyHTML(c)).join('');
+    const firstOf=c=>list.querySelector(`.group:not([hidden]) li:not([hidden]) > .plant[data-copy="${c}"]`);
+    loopW=firstOf(1).getBoundingClientRect().left-firstOf(0).getBoundingClientRect().left;
+    sc.scrollLeft=keep>=loopW*.5&&keep<=loopW*1.5?keep:loopW;                 // first time: start at the real copy
+  }
+  sc.classList.toggle('looping',loopK>1);
   watchGrowth();
   queueEnv();
+}
+const resetLoop=()=>{$('garden-scroll').scrollLeft=loopK>1?loopW:0};
+function loopScroll(){
+  if(loopK<2||!loopW)return;
+  const sc=$('garden-scroll'),a=document.activeElement;
+  if(a&&sc.contains(a)&&a.matches(':focus-visible'))return;   // keep a keyboard user's focused plant on screen
+  if(sc.scrollLeft<loopW*.5)jumpCopies(1);
+  else if(sc.scrollLeft>loopW*1.5)jumpCopies(-1);
+}
+// Move the view by d copies. What is on screen now belongs to another copy, so grown
+// plants hand their state to their twin first (no regrowing, no flicker).
+function jumpCopies(d){
+  const sc=$('garden-scroll'),list=$('plants'),mv=k=>{const[c,r]=k.split(':');return (+c+d)+':'+r};
+  const g2=new Set([...grown].map(mv));grown.clear();g2.forEach(k=>grown.add(k));
+  const t2=new Map();growTimers.forEach((o,k)=>{o.k=mv(k);t2.set(o.k,o)});growTimers.clear();t2.forEach((o,k)=>growTimers.set(k,o));
+  list.classList.add('snap');
+  list.querySelectorAll('.plant').forEach(p=>p.classList.toggle('grown',grown.has(plantKey(p))));
+  sc.scrollLeft+=d*loopW;
+  void list.offsetWidth;list.classList.remove('snap');
+}
+const plantKey=p=>p.dataset.copy+':'+p.dataset.row;
+// The copy of an entry's plant nearest the middle of the garden view
+function plantFor(row){
+  const els=[...document.querySelectorAll(`#plants .plant[data-row="${row}"]`)];if(els.length<2)return els[0];
+  const r=$('garden-scroll').getBoundingClientRect(),mid=r.left+r.width/2,cx=el=>{const b=el.getBoundingClientRect();return b.left+b.width/2};
+  return els.reduce((a,b)=>Math.abs(cx(a)-mid)<=Math.abs(cx(b)-mid)?a:b);
 }
 
 // ---------- Time-of-day environment ----------
@@ -891,7 +935,7 @@ function updateEnv(){
   const items=[...document.querySelectorAll('#plants .group:not([hidden]) li:not([hidden]) > .plant')];
   let ref;
   if(ph)ref=innerHeight*.45;
-  else{const r=sc.getBoundingClientRect(),max=sc.scrollWidth-sc.clientWidth;ref=r.left+(max>0?r.width*sc.scrollLeft/max:r.width/2)}
+  else{const r=sc.getBoundingClientRect(),max=sc.scrollWidth-sc.clientWidth;ref=r.left+(loopK>1||max<=0?r.width/2:r.width*sc.scrollLeft/max)}
   const keyOf=a=>(/\bgroup-(night|morning|afternoon|evening|none)\b/.exec(a.closest('.group').className)||[])[1];
   let best=null,bd=Infinity;
   for(const a of items){
@@ -915,27 +959,28 @@ let growObserver=null,nextGrowAt=0;
 const growTimers=new Map(),GROW_GAP_MS=320;   // time between one plant starting to grow and the next
 function watchGrowth(){
   if(growObserver)growObserver.disconnect();
-  growTimers.forEach(clearTimeout);growTimers.clear();nextGrowAt=0;
+  growTimers.forEach(o=>clearTimeout(o.t));growTimers.clear();nextGrowAt=0;
   const plants=[...document.querySelectorAll('#plants .plant')];
-  const grow=p=>{p.classList.add('grown');grown.add(p.dataset.row)};
-  plants.forEach(p=>{if(grown.has(p.dataset.row))p.classList.add('grown')});
+  const grow=p=>{p.classList.add('grown');grown.add(plantKey(p))};
+  plants.forEach(p=>{if(grown.has(plantKey(p)))p.classList.add('grown')});
   if(reduceMotion.matches||!('IntersectionObserver' in window)){plants.forEach(grow);return}
   // Plants that come into view are queued and start growing one by one, in reading order.
   const ph=isPhone();
   growObserver=new IntersectionObserver(items=>{
     const entering=[];
     items.forEach(it=>{
-      const p=it.target,row=p.dataset.row;
-      if(it.isIntersecting){if(!grown.has(row)&&!growTimers.has(row))entering.push(it)}
-      else{clearTimeout(growTimers.get(row));growTimers.delete(row);p.classList.remove('grown');grown.delete(row)}
+      const p=it.target,key=plantKey(p);
+      if(it.isIntersecting){if(!grown.has(key)&&!growTimers.has(key))entering.push(it)}
+      else{const o=growTimers.get(key);if(o)clearTimeout(o.t);growTimers.delete(key);p.classList.remove('grown');grown.delete(key)}
     });
     if(!growTimers.size)nextGrowAt=0;   // nothing waiting: start the next plant right away
     entering.sort((a,b)=>ph?a.boundingClientRect.top-b.boundingClientRect.top:a.boundingClientRect.left-b.boundingClientRect.left);
     entering.forEach(it=>{
       const now=performance.now(),start=Math.max(now,nextGrowAt);
       nextGrowAt=start+GROW_GAP_MS;
-      const row=it.target.dataset.row;
-      growTimers.set(row,setTimeout(()=>{growTimers.delete(row);grow(it.target)},start-now));
+      const o={k:plantKey(it.target)};   // k follows the plant if the endless garden moves it to another copy
+      o.t=setTimeout(()=>{growTimers.delete(o.k);const[c,r]=o.k.split(':');const el=document.querySelector(`#plants .plant[data-copy="${c}"][data-row="${r}"]`);if(el)grow(el)},start-now);
+      growTimers.set(o.k,o);
     });
   },{root:ph?null:$('garden-scroll'),threshold:.25});
   plants.forEach(p=>growObserver.observe(p));
@@ -1018,7 +1063,7 @@ function route(){
     renderGarden();renderDetail(e);
     panel.hidden=false;layout.classList.add('has-detail');
     if(window.matchMedia('(max-width:899px)').matches)window.scrollTo(0,0);
-    else{const p=document.querySelector(`.plant[data-row="${e.row}"]`);if(p)p.scrollIntoView({block:'nearest',inline:'nearest'})}
+    else{const p=plantFor(e.row);if(p)p.scrollIntoView({block:'nearest',inline:'nearest'})}
     $('detail-title').focus({preventScroll:true});
     document.title=`${nameOf(e)} · Northeastern Student Play Garden`;
   }else{
@@ -1026,21 +1071,23 @@ function route(){
     panel.hidden=true;panel.innerHTML='';layout.classList.remove('has-detail');
     renderGarden();
     document.title='Northeastern Student Play Garden';
-    if(wasOpen){const p=document.querySelector(`.plant[data-row="${wasOpen}"]`);if(p){p.focus({preventScroll:true});p.scrollIntoView({block:'center',inline:'center'})}}
+    if(wasOpen){const near=plantFor(wasOpen);if(near){if(loopK>1&&+near.dataset.copy!==REAL)jumpCopies(REAL-near.dataset.copy);
+      const p=document.querySelector(`#plants .plant[data-copy="${REAL}"][data-row="${wasOpen}"]`);p.focus({preventScroll:true});p.scrollIntoView({block:'center',inline:'center'})}}
   }
 }
 
 // ---------- Time-of-day order ----------
 const subLabel=e=>e.time||'Time not recorded';
-function sortEntries(){ // 12 AM -> 11:59 PM; entries with no time go last
-  entries.sort((a,b)=>(a._min??1e9)-(b._min??1e9)||a.date.localeCompare(b.date)||a.row-b.row);
+const dayOrder=e=>e._min==null?1e9:(e._min+1440-360)%1440;   // 6 AM first, Late Night last
+function sortEntries(){ // 6 AM -> 5:59 AM; entries with no time go last
+  entries.sort((a,b)=>dayOrder(a)-dayOrder(b)||a.date.localeCompare(b.date)||a.row-b.row);
 }
 function renderArrangement(){
   const ph=isPhone();
   const tail=ph?'Longer stems were more rewarding (rated 1–10). Scroll down to see them all, and tap a row to open it.'
-              :'Taller plants were more rewarding (rated 1–10). Scroll sideways to see them all, and tap a plant to open it.';
+              :'Taller plants were more rewarding (rated 1–10). Scroll sideways to see them all (the garden loops back to the start), and tap a plant to open it.';
   $('garden-scroll').setAttribute('aria-label',ph?'Garden, one row per entry':'Garden, scrolls sideways');
-  $('garden-hint').textContent=`${entries.length} entries, ordered by time of day from 12 AM to 11:59 PM. ${tail}`;
+  $('garden-hint').textContent=`${entries.length} entries, ordered by time of day from 6 AM through to 5:59 AM. ${tail}`;
 }
 
 // ---------- Word pop-ups in the short definition ("discover", "connect") ----------
@@ -1059,7 +1106,7 @@ document.addEventListener('click',ev=>{
   if(pb){
     const k=pb.dataset.pullkey;
     pullFocus=(k==='all'||pullFocus===k)?null:k;
-    renderKeys();renderGarden();if(openRow)renderDetail(byRow[openRow]);$('garden-scroll').scrollLeft=0;
+    renderKeys();renderGarden();if(openRow)renderDetail(byRow[openRow]);resetLoop();
     $('pull-key').querySelector(`[data-pullkey="${k}"]`).focus();
     announce(filterMessage());
     return;
@@ -1068,7 +1115,7 @@ document.addEventListener('click',ev=>{
   if(kb){
     const k=kb.dataset.feeling;
     feelingFocus=(k==='all'||feelingFocus===k)?null:k;
-    renderKeys();renderGarden();if(openRow)renderDetail(byRow[openRow]);$('garden-scroll').scrollLeft=0;
+    renderKeys();renderGarden();if(openRow)renderDetail(byRow[openRow]);resetLoop();
     $(`feeling-key`).querySelector(`[data-feeling="${k}"]`).focus();
     announce(filterMessage());
   }
@@ -1077,7 +1124,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&openRow&&!anyPopO
 window.addEventListener('hashchange',route);
 phoneMQ.addEventListener('change',()=>{if(!entries.length)return;renderArrangement();renderGarden()});
 buildScene();
-$('garden-scroll').addEventListener('scroll',queueEnv,{passive:true});
+$('garden-scroll').addEventListener('scroll',()=>{loopScroll();queueEnv()},{passive:true});
 window.addEventListener('scroll',queueEnv,{passive:true});
 window.addEventListener('resize',queueEnv);
 
